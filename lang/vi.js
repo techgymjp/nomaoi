@@ -48,4 +48,5 @@ export default {
   hNote: "Mọi âm thanh đều được tổng hợp trong trình duyệt. Màu của các làng, tên kỵ sĩ, màu cờ… là thiết lập của trò chơi và có thể khác với lễ hội thật.",
 
   pause: "Tạm dừng", resume: "Tiếp tục", toTitle: "Màn hình tiêu đề", back: "Quay lại", privacy: "Chính sách quyền riêng tư", adSettings: "Cài đặt quảng cáo", rewardAsk: "▶ Xem quảng cáo để lá cờ vuột mất bay lên lần nữa! (còn {n})", retryN: "Làm lại: {n}",
+  getPlay: "Tải nội dung trên Google Play", // @web-only
 };

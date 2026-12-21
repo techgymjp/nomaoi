@@ -206,3 +206,9 @@ html[lang="ur"] .card { line-height: 1.5; }
 html[lang="ur"] .card h1 { font-size: clamp(30px, 7.5vw, 56px); line-height: 1.6; }
 html[lang="ur"] .card h2 { font-size: 16px; line-height: 1.8; }
 html[lang="ur"] .card button, html[lang="ur"] .card .langSel { line-height: 1.5; }
+
+/* Web 版だけの Google Play へのリンク（アプリでは行ごと取り除く） */
+.card .gplay { text-align: center; margin: 12px 0 2px; } /* @web-only */
+.card .gplay a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px 7px 12px; border-radius: 10px; background: #111; color: #fff; text-decoration: none; font-size: 14px; font-weight: bold; border: 1px solid #444; line-height: 1.2; letter-spacing: 0; font-family: system-ui, sans-serif; } /* @web-only */
+.card .gplay svg { width: 20px; height: 20px; flex: none; } /* @web-only */
+@media (max-height: 520px) { .card .gplay { margin: 6px 0 0; } .card .gplay a { padding: 5px 12px 5px 10px; font-size: 13px; } } /* @web-only */

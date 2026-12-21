@@ -48,4 +48,5 @@ export default {
   hNote: "Tous les sons sont synthétisés dans le navigateur. Les couleurs des districts, les noms des guerriers et les couleurs des bannières sont des choix du jeu et peuvent différer de la vraie fête.",
 
   pause: "Pause", resume: "Reprendre", toTitle: "Écran titre", back: "Retour", privacy: "Politique de confidentialité", adSettings: "Paramètres des annonces", rewardAsk: "▶ Regardez une pub et la bannière perdue s’envole à nouveau ! (reste {n})", retryN: "Reprises : {n}",
+  getPlay: "Disponible sur Google Play", // @web-only
 };

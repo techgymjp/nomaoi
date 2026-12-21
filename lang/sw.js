@@ -48,4 +48,5 @@ export default {
   hNote: "Sauti zote zinatengenezwa ndani ya kivinjari. Rangi za wilaya, majina ya mashujaa, rangi za bendera na mengineyo ni mipangilio ya mchezo na huenda zikatofautiana na tamasha halisi.",
 
   pause: "Imesitishwa", resume: "Endelea", toTitle: "Skrini ya mwanzo", back: "Rudi", privacy: "Sera ya faragha", adSettings: "Mipangilio ya matangazo", rewardAsk: "▶ Tazama tangazo, bendera uliyoikosa ipeperuke tena! (zimebaki {n})", retryN: "Marudio: {n}",
+  getPlay: "Ipate kwenye Google Play", // @web-only
 };

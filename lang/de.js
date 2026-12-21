@@ -48,4 +48,5 @@ export default {
   hNote: "Alle Töne werden im Browser erzeugt. Bezirksfarben, Kriegernamen, Fahnenfarben usw. sind Spieleinstellungen und können vom echten Fest abweichen.",
 
   pause: "Pause", resume: "Weiter", toTitle: "Titelbildschirm", back: "Zurück", privacy: "Datenschutzerklärung", adSettings: "Werbeeinstellungen", rewardAsk: "▶ Werbung ansehen und die verlorene Fahne fliegt wieder! (noch {n})", retryN: "Wiederholungen: {n}",
+  getPlay: "Jetzt bei Google Play", // @web-only
 };

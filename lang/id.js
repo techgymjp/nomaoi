@@ -48,4 +48,5 @@ export default {
   hNote: "Semua suara disintesis di peramban. Warna distrik, nama prajurit, warna bendera dan lainnya adalah pengaturan permainan dan bisa berbeda dari festival aslinya.",
 
   pause: "Jeda", resume: "Lanjut", toTitle: "Layar judul", back: "Kembali", privacy: "Kebijakan privasi", adSettings: "Pengaturan iklan", rewardAsk: "▶ Tonton iklan agar bendera yang lepas terbang lagi! (sisa {n})", retryN: "Ulang: {n}",
+  getPlay: "Temukan di Google Play", // @web-only
 };

@@ -32,5 +32,9 @@ if (app) {
     fs.writeFileSync(f, kept.join('\n'));
   };
   strip('main.js', '@web-only');
+  // Google Play へのリンク（Web 版だけ）。アプリには別のストアへのリンクを入れない
+  strip('index.html', '@web-only');
+  strip('style.css', '@web-only');
+  for (const f of fs.readdirSync(path.join(out, 'lang'))) strip(path.join('lang', f), '@web-only');
 }
 console.log(`built web assets into www/ (${app ? 'app' : 'web'}, ads: ${mode}, version: ${version})`);

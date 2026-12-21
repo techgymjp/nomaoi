@@ -49,4 +49,5 @@ export default {
   hNote: "소리는 모두 브라우저 안에서 합성합니다. 마을 색, 무사 이름, 신기 색 등은 게임용 설정으로 실제 축제와 다를 수 있습니다.",
 
   pause: "일시정지", resume: "계속", toTitle: "타이틀로", back: "돌아가기", privacy: "개인정보 처리방침", adSettings: "광고 설정", rewardAsk: "▶ 광고를 보고 놓친 신기를 다시 띄우기! (남은 횟수 {n})", retryN: "다시 하기 {n}회",
+  getPlay: "Google Play에서 받으세요", // @web-only
 };

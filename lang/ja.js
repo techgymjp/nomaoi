@@ -50,4 +50,5 @@ export default {
   hNote: "音はすべてブラウザ内で合成しています。郷の色・武者の名前・御神旗の色などはゲーム用の設定で、実際の祭りとは異なる場合があります。",
 
   pause: "ポーズ", resume: "再開", toTitle: "タイトルへ", back: "戻る", privacy: "プライバシーポリシー", adSettings: "広告の設定", rewardAsk: "▶ 広告を見て、取り逃した御神旗をもう一度！（残り{n}回）", retryN: "やり直し {n} 回",
+  getPlay: "Google Play で手に入れよう", // @web-only
 };

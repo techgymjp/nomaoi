@@ -50,4 +50,5 @@ export default {
   hNote: "All sounds are synthesized in the browser. District colors, warrior names, flag colors and so on are game settings and may differ from the real festival.",
 
   pause: "Paused", resume: "Resume", toTitle: "Title screen", back: "Back", privacy: "Privacy policy", adSettings: "Ad settings", rewardAsk: "▶ Watch an ad to send the lost flag flying again! ({n} left)", retryN: "Retries: {n}",
+  getPlay: "Get it on Google Play", // @web-only
 };

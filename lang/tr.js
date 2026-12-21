@@ -48,4 +48,5 @@ export default {
   hNote: "Tüm sesler tarayıcıda sentezlenir. Bölge renkleri, savaşçı adları, sancak renkleri vb. oyun ayarlarıdır ve gerçek festivalden farklı olabilir.",
 
   pause: "Duraklatıldı", resume: "Devam", toTitle: "Başlık ekranı", back: "Geri", privacy: "Gizlilik politikası", adSettings: "Reklam ayarları", rewardAsk: "▶ Reklam izle, kaçırdığın sancak yeniden havalansın! ({n} hak)", retryN: "Tekrar: {n}",
+  getPlay: "Google Play'den alın", // @web-only
 };

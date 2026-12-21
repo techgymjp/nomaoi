@@ -50,4 +50,5 @@ export default {
   hNote: "所有聲音皆在瀏覽器內合成。各鄉顏色、武者姓名、神旗顏色等為遊戲設定，可能與實際祭典不同。",
 
   pause: "暫停", resume: "繼續", toTitle: "回到標題", back: "返回", privacy: "隱私權政策", adSettings: "廣告設定", rewardAsk: "▶ 觀看廣告，讓錯失的神旗再次飛起！（剩餘{n}次）", retryN: "重來 {n} 次",
+  getPlay: "立即前往 Google Play 下載", // @web-only
 };

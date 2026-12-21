@@ -48,4 +48,5 @@ export default {
   hNote: "Todos los sonidos se sintetizan en el navegador. Los colores de los distritos, los nombres de los guerreros y los colores de las banderas son ajustes del juego y pueden diferir del festival real.",
 
   pause: "Pausa", resume: "Continuar", toTitle: "Pantalla de título", back: "Volver", privacy: "Política de privacidad", adSettings: "Ajustes de anuncios", rewardAsk: "▶ ¡Mira un anuncio y la bandera perdida volverá a volar! (quedan {n})", retryN: "Reintentos: {n}",
+  getPlay: "Disponible en Google Play", // @web-only
 };

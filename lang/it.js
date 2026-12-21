@@ -48,4 +48,5 @@ export default {
   hNote: "Tutti i suoni sono sintetizzati nel browser. Colori dei distretti, nomi dei guerrieri e colori delle bandiere sono impostazioni di gioco e possono differire dalla festa reale.",
 
   pause: "Pausa", resume: "Riprendi", toTitle: "Schermata iniziale", back: "Indietro", privacy: "Informativa sulla privacy", adSettings: "Impostazioni annunci", rewardAsk: "▶ Guarda un annuncio e la bandiera persa torna a volare! (ne restano {n})", retryN: "Ripetizioni: {n}",
+  getPlay: "Disponibile su Google Play", // @web-only
 };

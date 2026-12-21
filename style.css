@@ -54,9 +54,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 #btnDash { right: 140px; bottom: 30px; width: 72px; height: 72px; }
 #btnLook { right: 40px; bottom: 165px; width: 64px; height: 64px; font-size: 16px; }
 body.touch #keys, body.touch #stamina { display: none; }
-body.touch #minimap { right: auto; left: 10px; top: 60px; bottom: auto; width: 130px; height: 124px; }
-body.touch #log { bottom: 190px; }
-body.touch #gouBoard { font-size: 11px; min-width: 100px; }
 
 /* screens */
 .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10;
@@ -111,3 +108,35 @@ body.doc { overflow: auto; height: auto; touch-action: auto; -webkit-user-select
 /* 遊び方ページはスクロール可能にする（ゲーム画面用のスクロール禁止を解除） */
 html.doc, html.doc body { overflow: auto; height: auto; min-height: 100%; touch-action: auto; overscroll-behavior: auto; }
 html.doc { background: #0d0603; -webkit-overflow-scrolling: touch; }
+#startBtn:disabled { filter: grayscale(.6) brightness(.8); cursor: wait; font-size: 18px; letter-spacing: .1em; }
+/* 遊び方：端末に合わせて操作説明を出し分ける */
+.touch-only { display: none; }
+span.pc-only { display: inline; }
+@media (hover: none) and (pointer: coarse) {
+  .touch-only { display: block; }
+  span.touch-only { display: inline; }
+  .pc-only, span.pc-only { display: none; }
+}
+/* ゲーム中の文言（進行ログ・見出し）は表示しない */
+#log, #banner { display: none !important; }
+#gouBoard .gbTitle { color: #d9b46c; }
+#gouBoard b { font-weight: normal; }
+#gouBoard .me b { font-weight: bold; }
+
+/* スマートフォン：上部の表示を小さく1段にまとめる */
+body.touch #topbar { top: 6px; left: 6px; right: 6px; gap: 4px; flex-wrap: nowrap; align-items: center; }
+body.touch #topbar .panel { font-size: 12px; padding: 3px 8px; white-space: nowrap; border-radius: 4px; }
+body.touch #topbar b { font-size: 15px; }
+body.touch #muteBtn { margin-left: auto; }
+body.touch #carrying { display: none !important; }
+body.touch #scoreInfo.carry { background: rgba(150, 90, 0, .85); border-color: #ffe07a; }
+body.touch #gouBoard { top: 38px; left: 6px; right: auto; display: flex; gap: 8px; min-width: 0;
+  font-size: 12px; padding: 3px 8px; line-height: 1.4; border-radius: 4px; }
+body.touch #gouBoard .gbTitle, body.touch #gouBoard .nm { display: none; }
+body.touch #gouBoard .sw { margin-right: 3px; }
+body.touch #gouBoard .me { color: #ffd76a; }
+body.touch #minimap { left: auto; right: 6px; top: 38px; bottom: auto; width: 104px; height: 99px; }
+body.touch #guide { top: 66px; }
+body.touch #arrow { font-size: 26px; }
+body.touch #guideText { font-size: 12px; }
+body.touch #reach { font-size: 18px; bottom: 34%; }

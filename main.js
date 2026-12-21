@@ -2,6 +2,7 @@
 // 雲雀ヶ原祭場地で、花火から舞い降りる御神旗を騎馬武者たちが奪い合う。
 import * as THREE from 'three';
 import { Sound } from './sound.js';
+import { buildHorseRider, animateRig } from './rider.js';
 import { buildForest, buildMountains, groundDetailTexture, windUniform } from './nature.js';
 
 // =====================================================================
@@ -530,37 +531,6 @@ const dust = new Particles(260, SMOKE_TEX);
 // =====================================================================
 // 騎馬武者
 // =====================================================================
-const G = {
-  body: new THREE.CapsuleGeometry(0.42, 1.05, 4, 10).rotateX(Math.PI / 2),
-  neck: new THREE.CylinderGeometry(0.2, 0.32, 0.95, 8),
-  head: new THREE.BoxGeometry(0.26, 0.3, 0.66),
-  ear: new THREE.ConeGeometry(0.05, 0.14, 4),
-  leg: new THREE.CylinderGeometry(0.075, 0.06, 1.12, 6).translate(0, -0.56, 0),
-  hoof: new THREE.CylinderGeometry(0.08, 0.09, 0.1, 6),
-  tail: new THREE.CylinderGeometry(0.05, 0.13, 0.95, 6).translate(0, -0.47, 0),
-  mane: new THREE.BoxGeometry(0.06, 0.18, 0.8),
-  saddle: new THREE.BoxGeometry(0.75, 0.14, 0.75),
-  cloth: new THREE.BoxGeometry(0.9, 0.5, 0.82),
-  tassel: new THREE.SphereGeometry(0.09, 6, 5),
-  breast: new THREE.TorusGeometry(0.5, 0.045, 5, 16, Math.PI),
-  torso: new THREE.BoxGeometry(0.5, 0.58, 0.34),
-  kusazuri: new THREE.CylinderGeometry(0.28, 0.42, 0.38, 8),
-  thigh: new THREE.BoxGeometry(0.16, 0.16, 0.5),
-  shin: new THREE.BoxGeometry(0.14, 0.5, 0.15),
-  face: new THREE.SphereGeometry(0.13, 10, 8),
-  kabuto: new THREE.SphereGeometry(0.19, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
-  fukikaeshi: new THREE.CylinderGeometry(0.27, 0.3, 0.1, 12, 1, true),
-  maedate: new THREE.TorusGeometry(0.22, 0.025, 5, 16, Math.PI),
-  sode: new THREE.BoxGeometry(0.1, 0.32, 0.26),
-  arm: new THREE.BoxGeometry(0.12, 0.6, 0.12).translate(0, -0.3, 0),
-  whip: new THREE.CylinderGeometry(0.012, 0.02, 1.25, 4).translate(0, -0.62, 0),
-  pole: new THREE.CylinderGeometry(0.025, 0.03, 3.0, 5),
-  sashi: new THREE.PlaneGeometry(0.55, 1.6),
-  ring: new THREE.RingGeometry(1.4, 1.8, 28).rotateX(-Math.PI / 2),
-};
-const HORSE_COATS = [0x5a3418, 0x7a4520, 0x2a1a12, 0x141010, 0x8b5a2b, 0xb8b0a8, 0x6e3b1e];
-const ARMOR = [0x1a1a1a, 0x2a1a14, 0x6a1410, 0x1d2238, 0x3a2a12];
-
 class Rider {
   constructor(gouIdx, isPlayer = false) {
     this.gou = gouIdx;
@@ -582,73 +552,18 @@ class Rider {
     this.build();
   }
   build() {
-    const gc = new THREE.Color(GOU[this.gou].color);
-    const root = this.root = new THREE.Group();
-    root.rotation.order = 'YXZ';
-    const body = this.bodyG = new THREE.Group(); root.add(body);
-    const coat = lam(pick(HORSE_COATS));
-    const dark = lam(0x161210);
-    const cast = (m) => { m.castShadow = true; return m; };
-    // 馬
-    const b = cast(new THREE.Mesh(G.body, coat)); b.position.set(0, 1.42, 0); body.add(b);
-    const neckG = new THREE.Group(); neckG.position.set(0, 1.65, 0.72); neckG.rotation.x = 0.62; body.add(neckG);
-    const n = cast(new THREE.Mesh(G.neck, coat)); n.position.y = 0.4; neckG.add(n);
-    const mane = new THREE.Mesh(G.mane, dark); mane.position.set(0, 0.42, -0.2); mane.rotation.x = Math.PI / 2 - 0.05; mane.scale.z = 1.1; neckG.add(mane);
-    const h = cast(new THREE.Mesh(G.head, coat)); h.position.set(0, 0.88, 0.2); h.rotation.x = 0.35; neckG.add(h);
-    for (const s of [-1, 1]) { const e = new THREE.Mesh(G.ear, coat); e.position.set(0.08 * s, 1.05, -0.05); neckG.add(e); }
-    // 面掛・房（野馬追の馬具は華やか）
-    const omo = new THREE.Mesh(G.tassel, lam(0xd02020)); omo.position.set(0, 0.95, 0.35); omo.scale.set(1.6, 1, 1.6); neckG.add(omo);
-    const tail = this.tail = cast(new THREE.Mesh(G.tail, dark)); tail.position.set(0, 1.6, -0.95); tail.rotation.x = -0.5; body.add(tail);
-    this.legs = [];
-    for (const [x, z] of [[0.2, 0.62], [-0.2, 0.62], [0.2, -0.62], [-0.2, -0.62]]) {
-      const lg = new THREE.Group(); lg.position.set(x, 1.15, z);
-      const l = cast(new THREE.Mesh(G.leg, coat)); lg.add(l);
-      const hf = new THREE.Mesh(G.hoof, dark); hf.position.y = -1.1; lg.add(hf);
-      body.add(lg); this.legs.push(lg);
-    }
-    const cloth = new THREE.Mesh(G.cloth, lam(gc.getHex())); cloth.position.set(0, 1.62, -0.05); body.add(cloth);
-    const sad = new THREE.Mesh(G.saddle, lam(0x3a1a0a)); sad.position.set(0, 1.9, 0); body.add(sad);
-    const br = new THREE.Mesh(G.breast, lam(0xc81e1e)); br.position.set(0, 1.42, 0.62); br.rotation.set(Math.PI / 2, 0, 0); body.add(br);
-    for (let i = 0; i < 5; i++) { // 尻繋の房
-      const t = new THREE.Mesh(G.tassel, lam(0xd8261e)); t.position.set(Math.cos(i / 4 * Math.PI) * 0.42, 1.35 - Math.sin(i / 4 * Math.PI) * 0.15, -0.72); body.add(t);
-    }
-    // 武者
-    const rider = this.riderG = new THREE.Group(); rider.position.y = 1.95; body.add(rider);
-    const armor = lam(pick(ARMOR));
-    const odoshi = lam(gc.clone().lerp(new THREE.Color(0xffffff), 0.1).getHex());
-    const t = cast(new THREE.Mesh(G.torso, armor)); t.position.y = 0.38; rider.add(t);
-    const lace = new THREE.Mesh(G.torso, odoshi); lace.scale.set(1.04, 0.35, 1.06); lace.position.y = 0.25; rider.add(lace);
-    const kz = new THREE.Mesh(G.kusazuri, odoshi); kz.position.y = 0.02; rider.add(kz);
-    for (const s of [-1, 1]) {
-      const th = new THREE.Mesh(G.thigh, armor); th.position.set(0.3 * s, -0.02, 0.15); rider.add(th);
-      const sh = new THREE.Mesh(G.shin, armor); sh.position.set(0.36 * s, -0.3, 0.35); rider.add(sh);
-      const so = new THREE.Mesh(G.sode, odoshi); so.position.set(0.32 * s, 0.52, 0); rider.add(so);
-    }
-    const face = new THREE.Mesh(G.face, lam(0xd9ad85)); face.position.y = 0.82; rider.add(face);
-    const kb = cast(new THREE.Mesh(G.kabuto, armor)); kb.position.y = 0.86; rider.add(kb);
-    const fk = new THREE.Mesh(G.fukikaeshi, armor); fk.position.y = 0.82; rider.add(fk);
-    const md = new THREE.Mesh(G.maedate, lam(0xe2b84a, { emissive: 0x2a1c00 })); md.position.set(0, 1.0, 0.16); md.rotation.y = 0; rider.add(md);
-    // 左腕（手綱）
-    const la = new THREE.Group(); la.position.set(0.3, 0.6, 0.05); la.rotation.x = -0.9; rider.add(la);
-    la.add(new THREE.Mesh(G.arm, armor));
-    // 右腕（鞭）
-    const ra = this.rArm = new THREE.Group(); ra.position.set(-0.3, 0.6, 0.05); ra.rotation.x = -0.8; rider.add(ra);
-    ra.add(new THREE.Mesh(G.arm, armor));
-    const wp = new THREE.Mesh(G.whip, lam(0x2a1a0e)); wp.position.y = -0.58; ra.add(wp);
-    this.tip = new THREE.Object3D(); this.tip.position.y = -1.85; ra.add(this.tip);
-    // 旗指物
-    const sp = this.sashiG = new THREE.Group(); sp.position.set(0, 0.35, -0.22); rider.add(sp);
-    const pole = new THREE.Mesh(G.pole, lam(0x2a1a0e)); pole.position.y = 1.3; sp.add(pole);
     this.sashiTex = makeSashimonoTexture(GOU[this.gou].color);
-    const fl = cast(new THREE.Mesh(G.sashi, new THREE.MeshLambertMaterial({ map: this.sashiTex, side: THREE.DoubleSide })));
-    fl.position.set(0, 1.85, -0.29); fl.rotation.y = Math.PI / 2; sp.add(fl);
-    this.sashiFlag = fl;
+    const rig = this.rig = buildHorseRider({ gouColor: GOU[this.gou].color, sashiTex: this.sashiTex });
+    this.root = rig.root;
+    this.tip = rig.tip;
     if (this.isPlayer) {
-      const ring = new THREE.Mesh(G.ring, new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.55, depthWrite: false }));
-      ring.position.y = 0.08; root.add(ring);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.0, 32).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.55, depthWrite: false }));
+      ring.position.y = 0.08; this.root.add(ring);
     }
-    scene.add(root);
+    scene.add(this.root, rig.reins);
   }
+  dispose() { scene.remove(this.root, this.rig.reins); }
   get dir() { return new THREE.Vector2(Math.sin(this.heading), Math.cos(this.heading)); }
   reachOf(flag) {
     const reach = this.isPlayer ? 3.3 : 2.7;
@@ -691,15 +606,6 @@ class Rider {
   animate(dt, t) {
     const v = this.effSpeed || 0;
     const amp = clamp(v / 11, 0, 1);
-    this.phase += dt * (2.2 + v * 0.55);
-    const p = this.phase;
-    // 襲歩（ギャロップ）の脚運び
-    const offs = [0, 0.35, Math.PI * 0.9, Math.PI * 0.9 + 0.35];
-    this.legs.forEach((lg, i) => { lg.rotation.x = Math.sin(p + offs[i]) * (0.15 + 0.6 * amp); });
-    this.bodyG.position.y = Math.abs(Math.sin(p)) * 0.14 * amp;
-    this.bodyG.rotation.x = Math.sin(p + 0.6) * 0.05 * amp;
-    this.tail.rotation.x = -0.5 - amp * 0.7 + Math.sin(p * 0.5) * 0.1;
-    this.riderG.rotation.x = 0.15 * amp;
     // 傾斜に合わせて馬体を傾ける
     const fx = Math.sin(this.heading), fz = Math.cos(this.heading);
     const hf = heightAt(this.pos.x + fx, this.pos.z + fz), hb = heightAt(this.pos.x - fx, this.pos.z - fz);
@@ -707,21 +613,14 @@ class Rider {
     this.root.rotation.y = this.heading;
     this.root.rotation.z = lerp(this.root.rotation.z, -(this.turnRate || 0) * 0.08 * amp, 0.1);
     this.root.position.copy(this.pos);
-    // 旗指物がなびく
-    this.sashiFlag.rotation.y = Math.PI / 2 + Math.sin(t * 7 + this.phase) * 0.12 * (0.3 + amp);
-    this.sashiG.rotation.x = -0.08 * amp + Math.sin(p) * 0.03;
-    // 鞭
+    let swing = -1;
     if (this.swingT >= 0) {
       this.swingT += dt;
-      const s = this.swingT / 0.45;
-      if (s >= 1) this.swingT = -1;
-      else { this.rArm.rotation.x = -0.9 - 2.3 * Math.sin(Math.PI * s); this.rArm.rotation.z = Math.sin(s * Math.PI * 2) * 0.6; }
-    } else if (this.carrying) {
-      this.rArm.rotation.x = lerp(this.rArm.rotation.x, -2.95, 0.2); this.rArm.rotation.z = 0;
-    } else {
-      const want = (this.target && this.target.state === 'air' && this.target.pos.y - this.pos.y < 14) ? -2.4 : -0.8;
-      this.rArm.rotation.x = lerp(this.rArm.rotation.x, want + Math.sin(p) * 0.05, 0.08); this.rArm.rotation.z *= 0.9;
+      if (this.swingT >= 0.45) this.swingT = -1; else swing = this.swingT / 0.45;
     }
+    const reach = !!(this.target && this.target.state === 'air' && this.target.pos.y - this.pos.y < 14);
+    const near = this.pos.distanceToSquared(camera.position) < 60 * 60;
+    animateRig(this.rig, dt, t, v, { swing, carrying: !!this.carrying, reach, turn: this.turnRate || 0, near });
     this.swingCD -= dt;
   }
 }
@@ -898,7 +797,7 @@ const state = {
 };
 
 function resetGame() {
-  for (const r of riders) scene.remove(r.root);
+  for (const r of riders) r.dispose();
   for (const f of flags) if (f.state !== 'done') f.remove();
   riders = []; flags = [];
   for (const s of shells) scene.remove(s.mesh); shells.length = 0;
@@ -927,7 +826,7 @@ function newWind() {
   // 風が吹いてくる方角（-z が北）
   const from = Math.atan2(-state.wind.x, state.wind.y); // 0=北
   const idx = ((Math.round(from / (Math.PI / 4)) % 8) + 8) % 8;
-  document.getElementById('windText').textContent = `${dirs[idx]}の風 ${s.toFixed(1)}m/s`;
+  document.getElementById('windText').textContent = `${dirs[idx]} ${s.toFixed(1)}m/s`;
 }
 
 // =====================================================================
@@ -1147,6 +1046,7 @@ function updateTitleCamera(t) {
 // =====================================================================
 const logEl = document.getElementById('log');
 function log(msg, color = '#fff', big = false) {
+  return; // ゲーム中の文言は表示しない
   const d = document.createElement('div');
   d.textContent = msg; d.style.color = color; if (big) d.style.fontWeight = 'bold';
   logEl.appendChild(d);
@@ -1155,6 +1055,7 @@ function log(msg, color = '#fff', big = false) {
 }
 let bannerTimer = null;
 function showBanner(text, ms = 2200) {
+  return; // ゲーム中の文言は表示しない
   const b = document.getElementById('banner');
   b.textContent = text; b.classList.remove('hidden');
   clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.add('hidden'), ms);
@@ -1164,8 +1065,8 @@ function updateHUDStatic() {
   document.getElementById('shellTotal').textContent = state.totalShells;
   document.getElementById('playerScore').textContent = player ? player.score : 0;
   const order = GOU.map((g, i) => i).sort((a, b) => state.gouScores[b] - state.gouScores[a]);
-  document.getElementById('gouBoard').innerHTML = '<div style="color:#d9b46c">郷別 奉納数</div>' + order.map(i =>
-    `<div class="${i === state.playerGou ? 'me' : ''}"><span class="sw" style="background:${GOU[i].color}"></span>${GOU[i].name}　${state.gouScores[i]}</div>`).join('');
+  document.getElementById('gouBoard').innerHTML = '<div class="gbTitle">郷別 奉納数</div>' + order.map(i =>
+    `<div class="gb ${i === state.playerGou ? 'me' : ''}"><span class="sw" style="background:${GOU[i].color}"></span><span class="nm">${GOU[i].name}　</span><b>${state.gouScores[i]}</b></div>`).join('');
 }
 const markerEls = [];
 const arrowEl = document.getElementById('arrow'), guideText = document.getElementById('guideText');
@@ -1203,6 +1104,7 @@ function updateHUD() {
   reachEl.classList.toggle('hidden', !canReach);
   if (isTouch) reachEl.textContent = '届く！　鞭を振れ';
   carryEl.classList.toggle('hidden', !p.carrying);
+  document.getElementById('scoreInfo').classList.toggle('carry', !!p.carrying);
   document.getElementById('staminaBar').style.width = (p.stamina * 100) + '%';
   // 画面上の旗マーカー
   const active = flags.filter(f => f.state !== 'done');
@@ -1330,9 +1232,13 @@ function update(dt, t) {
         new THREE.Vector3(rand(-0.5, 0.5), rand(0.5, 1.2), rand(-0.5, 0.5)), rand(1, 1.8), 0.8, 3, 0xc8b08a, 0.45, 1);
     }
   }
+  // 蹄の音（プレイヤーの馬の着地ごとに「パカッ」）
   const pv = player.effSpeed || 0;
-  player.hoofAcc = (player.hoofAcc || 0) + dt * (2.2 + pv * 0.55) / (Math.PI * 2) * 4;
-  if (player.hoofAcc > 1) { player.hoofAcc -= 1; if (pv > 1) Sound.hoof(clamp(pv / 16, 0, 1) * 0.35); }
+  const ff = player.rig.footfalls;
+  const hv = pv < 0.5 ? 0 : player.rig.gait.name === 'walk' ? 0.35 : player.rig.gait.name === 'trot' ? 0.5 : 0.7;
+  for (const pan of ff) Sound.hoof(hv * (hillH(player.pos.x, player.pos.z) > 1 ? 0.8 : 1), pan);
+  ff.length = 0;
+  for (const r of riders) if (r !== player) r.rig.footfalls.length = 0;
   // 旗が手の届く高さに近づくほど観客がどよめく
   let ex = 0;
   for (const f of flags) if (f.state === 'air') ex = Math.max(ex, clamp(1 - (f.pos.y - heightAt(f.pos.x, f.pos.z) - 3) / 20, 0, 1));
@@ -1356,7 +1262,12 @@ function update(dt, t) {
   });
   const ss = document.getElementById('shellSelect');
   [...ss.children].forEach(b => b.onclick = () => { [...ss.children].forEach(c => c.classList.remove('sel')); b.classList.add('sel'); state.totalShells = +b.dataset.n; });
-  document.getElementById('startBtn').onclick = startGame;
+  const sb = document.getElementById('startBtn');
+  sb.onclick = startGame;
+  // 効果音を出陣前に読み込む
+  sb.disabled = true;
+  Sound.preload((p) => { sb.textContent = `音を読み込み中 ${Math.round(p * 100)}%`; })
+    .then(() => { sb.disabled = false; sb.textContent = '出陣'; });
   document.getElementById('againBtn').onclick = () => {
     document.getElementById('result').classList.add('hidden');
     document.getElementById('title').classList.remove('hidden');
@@ -1383,10 +1294,16 @@ function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const t = now / 1000;
   windUniform.value = t;
+  if (window.__camOverride) { // デバッグ用の固定カメラ
+    const o = window.__camOverride; camera.position.set(...o.pos); camera.lookAt(...o.look);
+    scene.overrideMaterial = o.normals ? (window.__nm ||= new THREE.MeshNormalMaterial()) : null;
+    sun.position.set(o.look[0] + 60, 120, o.look[2] + 45); sun.target.position.set(...o.look);
+    renderer.render(scene, camera); return;
+  }
   if (state.phase === 'title' || state.phase === 'result') {
     if (state.phase === 'title') {
-      if (demo[0].root.parent !== scene) demo.forEach(r => scene.add(r.root));
-      if (riders.length) { for (const r of riders) scene.remove(r.root); for (const f of flags) if (f.state !== 'done') f.remove(); riders = []; flags = []; }
+      if (demo[0].root.parent !== scene) demo.forEach(r => scene.add(r.root, r.rig.reins));
+      if (riders.length) { for (const r of riders) r.dispose(); for (const f of flags) if (f.state !== 'done') f.remove(); riders = []; flags = []; }
       for (const r of demo) {
         r.thinkT -= dt;
         if (r.thinkT <= 0) { r.thinkT = rand(2, 5); r.goal.set(rand(-80, 80), rand(-55, 55)); }
@@ -1406,7 +1323,7 @@ function loop(now) {
       smoke.update(dt, state.wind);
     }
   } else {
-    if (demo[0].root.parent === scene) demo.forEach(r => scene.remove(r.root));
+    if (demo[0].root.parent === scene) demo.forEach(r => r.dispose());
     update(dt, t);
   }
   renderer.render(scene, camera);

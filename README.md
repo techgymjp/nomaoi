@@ -29,8 +29,9 @@
 ## 技術
 - [three.js](https://threejs.org/) r188（`vendor/` に同梱、MIT License）
 - ビルド不要の静的サイト。`index.html` を GitHub Pages（main ブランチ / ルート）で配信します。
-- 法螺貝・歓声・花火などの効果音は Web Audio API で合成しています（`sound.js`）。
+- 法螺貝・歓声・蹄・花火などの効果音は Web Audio API で合成し、ゲーム開始前にすべて読み込みます（`sound.js`）。
 - 木々（クロマツ・スギ・広葉樹）、地面の質感、山並みは手続き的に生成しています（`nature.js`）。
+- 馬（毛色・馬具・歩様）と騎馬武者（甲冑・兜・旗指物）も手続き的に生成しています（`rider.js`）。
 
 ローカルで試すには:
 ```bash

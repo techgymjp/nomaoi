@@ -544,7 +544,6 @@ class Rider {
     this.swingT = -1; this.swingCD = 0;
     this.carrying = null;
     this.route = -1; this.returning = false;
-    this.stamina = 1;
     this.thinkT = rand(0, 0.5);
     this.target = null; this.goal = new THREE.Vector2();
     this.home = new THREE.Vector2(rand(-45, 45), rand(-30, 30));
@@ -822,11 +821,7 @@ function resetGame() {
 function newWind() {
   const a = rand(0, Math.PI * 2), s = rand(0.4, 3.0);
   state.wind.set(Math.cos(a) * s, Math.sin(a) * s);
-  const dirs = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
-  // 風が吹いてくる方角（-z が北）
-  const from = Math.atan2(-state.wind.x, state.wind.y); // 0=北
-  const idx = ((Math.round(from / (Math.PI / 4)) % 8) + 8) % 8;
-  document.getElementById('windText').textContent = `${dirs[idx]} ${s.toFixed(1)}m/s`;
+  document.getElementById('windText').textContent = `${s.toFixed(1)}m`;
 }
 
 // =====================================================================
@@ -978,7 +973,7 @@ if (isTouch) document.body.classList.add('touch');
 
 function updatePlayer(dt) {
   const p = player;
-  const dashing = (keys.ShiftLeft || keys.ShiftRight || touch.dash) && p.stamina > 0.02;
+  const dashing = !!(keys.ShiftLeft || keys.ShiftRight || touch.dash);
   const top = dashing ? 16 : p.maxSpeed;
   if (touch.active && (Math.abs(touch.x) + Math.abs(touch.y) > 0.15)) {
     // スティックはカメラ基準の方向
@@ -995,8 +990,6 @@ function updatePlayer(dt) {
     p.heading += turn * dt; p.turnRate = turn;
     if (fwd) p.targetSpeed = top; else if (back) p.targetSpeed = 0; else p.targetSpeed = Math.max(0, Math.min(p.targetSpeed, p.speed) - dt * 4);
   }
-  if (dashing && p.speed > 8) p.stamina = Math.max(0, p.stamina - dt * 0.2);
-  else p.stamina = Math.min(1, p.stamina + dt * 0.11);
   if (p.carrying && inSummit(p.pos.x, p.pos.z)) present(p);
 }
 
@@ -1069,6 +1062,7 @@ function updateHUDStatic() {
     `<div class="gb ${i === state.playerGou ? 'me' : ''}"><span class="sw" style="background:${GOU[i].color}"></span><span class="nm">${GOU[i].name}　</span><b>${state.gouScores[i]}</b></div>`).join('');
 }
 const markerEls = [];
+const windArrowEl = document.getElementById('windArrow');
 const arrowEl = document.getElementById('arrow'), guideText = document.getElementById('guideText');
 const reachEl = document.getElementById('reach'), carryEl = document.getElementById('carrying');
 const mm = document.getElementById('minimap'), mctx = mm.getContext('2d');
@@ -1098,6 +1092,13 @@ function updateHUD() {
     const ang = Math.atan2(v.dot(right), v.dot(fwd));
     arrowEl.style.transform = `rotate(${ang}rad)`; arrowEl.style.visibility = 'visible';
   } else arrowEl.style.visibility = 'hidden';
+  // 風の矢印：画面上で旗が流される向きを指す
+  {
+    const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+    const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+    const w = new THREE.Vector3(state.wind.x, 0, state.wind.y);
+    windArrowEl.style.transform = `rotate(${Math.atan2(w.dot(right), w.dot(fwd))}rad)`;
+  }
   guideText.textContent = label;
   // 届く表示
   const canReach = !p.carrying && flags.some(f => (f.state === 'air' || f.state === 'ground') && p.reachOf(f));
@@ -1105,7 +1106,6 @@ function updateHUD() {
   if (isTouch) reachEl.textContent = '届く！　鞭を振れ';
   carryEl.classList.toggle('hidden', !p.carrying);
   document.getElementById('scoreInfo').classList.toggle('carry', !!p.carrying);
-  document.getElementById('staminaBar').style.width = (p.stamina * 100) + '%';
   // 画面上の旗マーカー
   const active = flags.filter(f => f.state !== 'done');
   while (markerEls.length < active.length) {
@@ -1159,8 +1159,14 @@ function drawMinimap() {
 // =====================================================================
 // 進行
 // =====================================================================
-function setMuteUI(m) { document.getElementById('muteBtn').textContent = m ? '音 なし' : '音 あり'; }
-document.getElementById('muteBtn').addEventListener('click', (e) => { e.currentTarget.blur(); setMuteUI(Sound.toggle()); });
+// 音のあり・なし（タイトル画面で選ぶ）
+function setMuteUI(m) {
+  [...document.getElementById('soundSelect').children].forEach(b => b.classList.toggle('sel', (b.dataset.mute === '1') === m));
+}
+[...document.getElementById('soundSelect').children].forEach(b => b.onclick = () => {
+  if ((b.dataset.mute === '1') !== Sound.muted) Sound.toggle();
+  setMuteUI(Sound.muted);
+});
 
 function startGame() {
   Sound.init();
@@ -1178,15 +1184,19 @@ function startGame() {
   Sound.cheer(0.9, 4.5, tEnd + 0.2);
   log('総大将の命により、雲雀ヶ原にて神旗争奪戦を執り行う。', '#ffe');
 }
+// 同点は同じ順位にする
+function rankOf(i) { return 1 + state.gouScores.filter(v => v > state.gouScores[i]).length; }
 function finishGame() {
   state.phase = 'result';
   const order = GOU.map((g, i) => i).sort((a, b) => state.gouScores[b] - state.gouScores[a]);
   const s = player.score;
   const title = s >= 4 ? '一騎当千の猛将' : s >= 2 ? '誉れ高き騎馬武者' : s === 1 ? '御神旗奉納の栄誉' : '次こそは御神旗を';
   document.getElementById('resultTitle').textContent = `あなたの奉納数　${s} 旗　―　${title}`;
+  const rank = rankOf(state.playerGou);
+  state.shareText = `相馬野馬追「神旗争奪戦」で御神旗を${s}旗奉納！【${title}】\n${GOU[state.playerGou].name}は${rank}位（${state.gouScores[state.playerGou]}旗）`;
   const top = riders.slice().sort((a, b) => b.score - a.score).slice(0, 3).filter(r => r.score > 0);
   document.getElementById('resultBody').innerHTML =
-    '<table>' + order.map((i, k) => `<tr class="${i === state.playerGou ? 'me' : ''}"><td>${k + 1}位</td><td><span style="color:${GOU[i].color}">■</span> ${GOU[i].name}</td><td>${state.gouScores[i]} 旗</td></tr>`).join('') + '</table>' +
+    '<table>' + order.map((i, k) => `<tr class="${i === state.playerGou ? 'me' : ''}"><td>${rankOf(i)}位</td><td><span style="color:${GOU[i].color}">■</span> ${GOU[i].name}</td><td>${state.gouScores[i]} 旗</td></tr>`).join('') + '</table>' +
     (top.length ? '<div style="font-size:14px;color:#d9b46c">最多奉納　' + top.map(r => `${GOU[r.gou].name}・${r.name}（${r.score}）`).join('　') + '</div>' : '');
   document.getElementById('result').classList.remove('hidden');
   document.getElementById('touch').classList.add('hidden');
@@ -1268,6 +1278,17 @@ function update(dt, t) {
   sb.disabled = true;
   Sound.preload((p) => { sb.textContent = `音を読み込み中 ${Math.round(p * 100)}%`; })
     .then(() => { sb.disabled = false; sb.textContent = '出陣'; });
+  // 成績のシェア：スマホは端末の共有メニュー、使えなければ X の投稿画面
+  document.getElementById('shareBtn').onclick = async () => {
+    const url = location.origin + location.pathname.replace(/index\.html$/, '');
+    const text = state.shareText || '相馬野馬追「神旗争奪戦」';
+    if (navigator.share) {
+      try { await navigator.share({ title: '相馬野馬追 ― 神旗争奪戦', text, url }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const x = `https://x.com/intent/post?text=${encodeURIComponent(text + '\n#相馬野馬追 #神旗争奪戦')}&url=${encodeURIComponent(url)}`;
+    window.open(x, '_blank', 'noopener');
+  };
   document.getElementById('againBtn').onclick = () => {
     document.getElementById('result').classList.add('hidden');
     document.getElementById('title').classList.remove('hidden');

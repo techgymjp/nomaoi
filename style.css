@@ -31,10 +31,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 #banner { position: absolute; top: 30%; left: 0; right: 0; text-align: center; font-size: clamp(22px, 4.2vw, 50px);
   color: #fff; text-shadow: 0 0 12px #600, 0 3px 6px #000; letter-spacing: .15em; }
 
-#stamina { position: absolute; left: 10px; bottom: 90px; width: 200px; height: 14px; background: rgba(0,0,0,.5);
-  border: 1px solid #b89150; border-radius: 3px; overflow: hidden; }
-#staminaBar { height: 100%; width: 100%; background: linear-gradient(90deg, #b8451d, #f2c14e); }
-#stamina span { position: absolute; left: 6px; top: -1px; font-size: 11px; text-shadow: 0 0 2px #000; }
 
 #minimap { position: absolute; right: 10px; bottom: 10px; background: rgba(10, 20, 10, .55);
   border: 1px solid rgba(214, 170, 90, .6); border-radius: 6px; }
@@ -53,7 +49,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 #btnWhip { right: 30px; bottom: 50px; width: 96px; height: 96px; font-size: 28px; }
 #btnDash { right: 140px; bottom: 30px; width: 72px; height: 72px; }
 #btnLook { right: 40px; bottom: 165px; width: 64px; height: 64px; font-size: 16px; }
-body.touch #keys, body.touch #stamina { display: none; }
+body.touch #keys { display: none; }
 
 /* screens */
 .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10;
@@ -71,20 +67,18 @@ body.touch #keys, body.touch #stamina { display: none; }
 .choices button { background: #3a2414; color: #f5e7c8; border: 1px solid #806035; border-radius: 4px; padding: 6px 12px;
   font-size: 15px; cursor: pointer; font-family: inherit; }
 .choices button.sel { background: #9c2a12; border-color: #ffd27a; color: #fff; }
-#startBtn, #againBtn { margin-top: 10px; font-size: 26px; padding: 10px 56px; letter-spacing: .4em; cursor: pointer;
+#startBtn, #againBtn, #shareBtn { margin-top: 10px; font-size: 26px; padding: 10px 56px; letter-spacing: .4em; cursor: pointer;
   background: linear-gradient(#c3361a, #7d1a08); color: #fff; border: 2px solid #ffd27a; border-radius: 6px;
   font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
-#startBtn:hover, #againBtn:hover { filter: brightness(1.15); }
+#startBtn:hover, #againBtn:hover, #shareBtn:hover { filter: brightness(1.15); }
 .how { margin-top: 14px; font-size: 12px; line-height: 1.8; color: #cdbb98; text-align: left; }
 .rank { font-size: 30px; color: #ffd76a; margin: 8px 0 14px; }
 #resultBody table { margin: 0 auto 10px; border-collapse: collapse; font-size: 16px; }
 #resultBody td { padding: 4px 14px; border-bottom: 1px solid #5a4024; }
 #resultBody tr.me td { color: #ffd76a; font-weight: bold; }
-#muteBtn { pointer-events: auto; cursor: pointer; color: #fff; font-family: inherit; }
 .howLink { display: inline-block; margin-top: 14px; color: #f2c86a; font-size: 16px; letter-spacing: .3em; text-decoration: none;
   border-bottom: 1px solid #f2c86a88; padding-bottom: 2px; }
 .howLink:hover { color: #fff; }
-body.touch #muteBtn { font-size: 12px; }
 
 /* 遊び方ページ */
 body.doc { overflow: auto; height: auto; touch-action: auto; -webkit-user-select: text; user-select: text;
@@ -127,7 +121,6 @@ span.pc-only { display: inline; }
 body.touch #topbar { top: 6px; left: 6px; right: 6px; gap: 4px; flex-wrap: nowrap; align-items: center; }
 body.touch #topbar .panel { font-size: 12px; padding: 3px 8px; white-space: nowrap; border-radius: 4px; }
 body.touch #topbar b { font-size: 15px; }
-body.touch #muteBtn { margin-left: auto; }
 body.touch #carrying { display: none !important; }
 body.touch #scoreInfo.carry { background: rgba(150, 90, 0, .85); border-color: #ffe07a; }
 body.touch #gouBoard { top: 38px; left: 6px; right: auto; display: flex; gap: 8px; min-width: 0;
@@ -140,3 +133,6 @@ body.touch #guide { top: 66px; }
 body.touch #arrow { font-size: 26px; }
 body.touch #guideText { font-size: 12px; }
 body.touch #reach { font-size: 18px; bottom: 34%; }
+#windArrow { display: inline-block; font-weight: bold; color: #bfe6ff; margin-right: 4px; transition: transform .1s linear; }
+#shareBtn { background: linear-gradient(#2b4f7a, #142a45); font-size: 20px; padding: 8px 28px; letter-spacing: .2em; margin-right: 10px; }
+body.touch #windArrow, #windArrow { font-size: 1.25em; line-height: 1; }

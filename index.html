@@ -18,8 +18,7 @@
   <div id="topbar">
     <div class="panel" id="roundInfo">花火 <b id="shellNo">0</b> / <span id="shellTotal">10</span> 発</div>
     <div class="panel" id="scoreInfo">奉納 <b id="playerScore">0</b> 旗<span id="carrying" class="hidden">　御神旗 所持中！</span></div>
-    <div class="panel" id="windInfo">風 <span id="windText">-</span></div>
-    <button class="panel" id="muteBtn">音 あり</button>
+    <div class="panel" id="windInfo" title="風（旗が流される向き）"><span id="windArrow">↑</span><span id="windText">-</span></div>
   </div>
   <div id="guide">
     <div id="arrow">▲</div>
@@ -29,7 +28,6 @@
   <div id="log"></div>
   <div id="banner" class="hidden"></div>
   <div id="reach" class="hidden">届く！　鞭を振れ［Space］</div>
-  <div id="stamina"><div id="staminaBar"></div><span>馬力</span></div>
   <canvas id="minimap" width="200" height="190"></canvas>
   <div id="gouBoard" class="panel"></div>
 </div>
@@ -58,6 +56,13 @@
         <button data-n="20">20発</button>
       </div>
     </div>
+    <div class="row">
+      <div class="label">音</div>
+      <div id="soundSelect" class="choices">
+        <button data-mute="0" class="sel">あり</button>
+        <button data-mute="1">なし</button>
+      </div>
+    </div>
     <button id="startBtn" disabled>音を読み込み中…</button>
     <div><a class="howLink" href="howto.html">遊び方</a></div>
   </div>
@@ -69,6 +74,7 @@
     <h2>神旗争奪戦　終了</h2>
     <div id="resultTitle" class="rank"></div>
     <div id="resultBody"></div>
+    <button id="shareBtn">成績をシェア</button>
     <button id="againBtn">再び出陣</button>
     <div><a class="howLink" href="howto.html">遊び方</a></div>
   </div>

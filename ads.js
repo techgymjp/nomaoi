@@ -12,7 +12,7 @@ const UNITS = {
       rewarded: 'ca-app-pub-3940256099942544/5224354917',
       banner: 'ca-app-pub-3940256099942544/9214589741',
     },
-    production: { interstitial: '', rewarded: '', banner: '' },
+    production: { interstitial: '', rewarded: '', banner: 'ca-app-pub-6411535997477460/8802283626' },
   },
   ios: {
     test: {

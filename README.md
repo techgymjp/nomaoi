@@ -22,12 +22,14 @@
 | マウスホイール | カメラを寄せる・引く |
 | M | 音のオン・オフ |
 
+詳しい遊び方は [howto.html](howto.html) にまとめています。
+
 スマートフォンでは画面上のスティックとボタンで操作します。
 
 ## 技術
 - [three.js](https://threejs.org/) r188（`vendor/` に同梱、MIT License）
 - ビルド不要の静的サイト。`index.html` を GitHub Pages（main ブランチ / ルート）で配信します。
-- 効果音は Web Audio API で合成しています。
+- 法螺貝・歓声・花火などの効果音は Web Audio API で合成しています（`sound.js`）。
 
 ローカルで試すには:
 ```bash

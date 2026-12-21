@@ -1,6 +1,7 @@
 // 相馬野馬追 ― 神旗争奪戦
 // 雲雀ヶ原祭場地で、花火から舞い降りる御神旗を騎馬武者たちが奪い合う。
 import * as THREE from 'three';
+import { Sound } from './sound.js';
 
 // =====================================================================
 // 定数・地形
@@ -460,84 +461,6 @@ const LAUNCH = new THREE.Vector3(0, 0, 0);
 // =====================================================================
 // サウンド（Web Audio 合成）
 // =====================================================================
-const Sound = {
-  ctx: null, master: null, noise: null, muted: false,
-  init() {
-    if (this.ctx) { this.ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    this.ctx = new AC();
-    this.master = this.ctx.createGain(); this.master.gain.value = 0.75; this.master.connect(this.ctx.destination);
-    const len = this.ctx.sampleRate * 2;
-    this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-    const d = this.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    // 群衆のざわめき
-    const n = this.ctx.createBufferSource(); n.buffer = this.noise; n.loop = true;
-    const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.5;
-    this.amb = this.ctx.createGain(); this.amb.gain.value = 0.035;
-    n.connect(bp).connect(this.amb).connect(this.master); n.start();
-  },
-  toggle() { if (!this.ctx) return; this.muted = !this.muted; this.master.gain.value = this.muted ? 0 : 0.75; },
-  env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); },
-  conch(delay = 0) { // 法螺貝
-    if (!this.ctx) return; const c = this.ctx, t = c.currentTime + delay;
-    const out = c.createGain(); out.gain.setValueAtTime(0.0001, t);
-    out.gain.exponentialRampToValueAtTime(0.32, t + 0.35); out.gain.setValueAtTime(0.32, t + 1.9);
-    out.gain.exponentialRampToValueAtTime(0.0001, t + 2.7);
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 2;
-    lp.connect(out).connect(this.master);
-    const lfo = c.createOscillator(); lfo.frequency.value = 5.2; const lg = c.createGain(); lg.gain.value = 3; lfo.connect(lg);
-    for (const [mul, vol] of [[1, 0.6], [2, 0.25], [3, 0.1]]) {
-      const o = c.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(170 * mul, t); o.frequency.linearRampToValueAtTime(196 * mul, t + 0.4);
-      o.frequency.setValueAtTime(196 * mul, t + 1.8); o.frequency.linearRampToValueAtTime(186 * mul, t + 2.7);
-      lg.connect(o.frequency);
-      const g = c.createGain(); g.gain.value = vol; o.connect(g).connect(lp); o.start(t); o.stop(t + 2.8);
-    }
-    lfo.start(t); lfo.stop(t + 2.8);
-  },
-  launch() {
-    if (!this.ctx) return; const c = this.ctx, t = c.currentTime;
-    const o = c.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25);
-    const g = c.createGain(); this.env(g, t, 0.005, 0.6, 0.3); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.4);
-    // 昇り笛
-    const w = c.createOscillator(); w.type = 'triangle'; w.frequency.setValueAtTime(900, t + 0.1); w.frequency.linearRampToValueAtTime(1700, t + 2.0);
-    const wg = c.createGain(); wg.gain.setValueAtTime(0.0001, t); wg.gain.linearRampToValueAtTime(0.05, t + 0.3); wg.gain.linearRampToValueAtTime(0.0001, t + 2.1);
-    w.connect(wg).connect(this.master); w.start(t); w.stop(t + 2.2);
-  },
-  boom(delay, vol) { // 雷（昼花火の炸裂音）
-    if (!this.ctx) return; const c = this.ctx, t = c.currentTime + delay;
-    const n = c.createBufferSource(); n.buffer = this.noise;
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2500, t); lp.frequency.exponentialRampToValueAtTime(200, t + 1.2);
-    const g = c.createGain(); this.env(g, t, 0.004, vol, 1.6); n.connect(lp).connect(g).connect(this.master); n.start(t); n.stop(t + 2);
-    const o = c.createOscillator(); o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.8);
-    const og = c.createGain(); this.env(og, t, 0.004, vol * 1.2, 0.9); o.connect(og).connect(this.master); o.start(t); o.stop(t + 1);
-  },
-  hoof(vol) {
-    if (!this.ctx || vol < 0.01) return; const c = this.ctx, t = c.currentTime;
-    const n = c.createBufferSource(); n.buffer = this.noise;
-    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rand(250, 420); bp.Q.value = 1.5;
-    const g = c.createGain(); this.env(g, t, 0.003, vol, 0.07); n.connect(bp).connect(g).connect(this.master);
-    n.start(t, Math.random()); n.stop(t + 0.1);
-  },
-  whip() {
-    if (!this.ctx) return; const c = this.ctx, t = c.currentTime;
-    const n = c.createBufferSource(); n.buffer = this.noise;
-    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(800, t); hp.frequency.linearRampToValueAtTime(3500, t + 0.15);
-    const g = c.createGain(); this.env(g, t, 0.06, 0.18, 0.12); n.connect(hp).connect(g).connect(this.master); n.start(t, Math.random()); n.stop(t + 0.3);
-  },
-  cheer(vol = 0.25) {
-    if (!this.ctx) return; const c = this.ctx, t = c.currentTime;
-    const n = c.createBufferSource(); n.buffer = this.noise;
-    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1000; bp.Q.value = 0.4;
-    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + 3);
-    n.connect(bp).connect(g).connect(this.master); n.start(t, Math.random()); n.stop(t + 3.1);
-  },
-  taiko(delay = 0) {
-    if (!this.ctx) return; const c = this.ctx, t = c.currentTime + delay;
-    const o = c.createOscillator(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.3);
-    const g = c.createGain(); this.env(g, t, 0.004, 0.5, 0.5); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.6);
-  },
-};
 
 // =====================================================================
 // パーティクル（煙・土埃）
@@ -815,6 +738,7 @@ class ShinkiFlag {
     if (Math.random() < p) { this.grab(rider); return; }
     if (this.state === 'air' && (rivals > 0 || Math.random() < 0.35)) {
       // 鞭に弾かれて舞い上がる
+      if (rider.pos.distanceTo(camera.position) < 80) Sound.gasp(0.45);
       this.vel.y = rand(2.5, 5.5); this.vel.x += rand(-2.5, 2.5); this.vel.z += rand(-2.5, 2.5);
       if (rider.isPlayer || near > 0 && this.pos.distanceTo(player.pos) < 30) log('御神旗が鞭に弾かれ再び舞い上がる！', '#ffd');
     }
@@ -825,10 +749,11 @@ class ShinkiFlag {
     const who = `${GOU[rider.gou].name}・${rider.name}`;
     if (rider.isPlayer) {
       log('御神旗を獲得！　羊腸の坂を登り本陣へ奉納せよ！', '#ffe76a', true);
-      showBanner('御神旗 獲得！'); Sound.cheer(0.4);
+      showBanner('御神旗 獲得！'); Sound.cheer(1.0, 4.5); Sound.conch(0.4, 1.6, 0.4, 1.05);
     } else {
       log(`${who}、${this.color === FLAG_COLORS[0] ? '黄' : '青'}の御神旗を獲得！`, GOU[rider.gou].color);
-      Sound.cheer(0.12);
+      const near = clamp(1 - rider.pos.distanceTo(camera.position) / 160, 0, 1);
+      Sound.cheer(0.45 + near * 0.35, 3);
     }
   }
   update(dt, wind) {
@@ -921,6 +846,7 @@ function updateShells(dt) {
       }
       const dist = p.distanceTo(camera.position);
       Sound.boom(dist / 340, clamp(140 / dist, 0.2, 0.9));
+      if (state.phase !== 'title') Sound.cheer(0.5, 2.5, dist / 340 + 0.25);
       // 二本の御神旗が舞い降りる
       FLAG_COLORS.forEach((c, j) => {
         const sgn = j ? 1 : -1;
@@ -1044,12 +970,17 @@ function present(r) {
   f.remove(); r.carrying = null; r.score++;
   state.gouScores[r.gou]++;
   r.returning = !r.isPlayer; r.route = -1;
-  Sound.taiko(); Sound.taiko(0.25);
   if (r.isPlayer) {
-    showBanner('奉納！　御神酒を賜る'); Sound.cheer(0.5);
+    showBanner('奉納！　御神酒を賜る');
+    Sound.taiko(0, 0.6); Sound.taiko(0.3, 0.6); Sound.taiko(0.6, 0.7);
+    Sound.conchCall(0.2, [1.4, 2.2], 0.5); Sound.cheer(1.0, 5, 0.3);
     log(`本陣にて御神旗を奉納。総大将より御神酒を賜った！（通算 ${r.score} 旗）`, '#ffe76a', true);
   } else {
     log(`${GOU[r.gou].name}・${r.name}、本陣に御神旗を奉納`, GOU[r.gou].color);
+    // 本陣山から響く法螺貝（距離で小さく）
+    const d = camera.position.distanceTo(r.pos);
+    Sound.conch(d / 340, 2.0, clamp(60 / d, 0.08, 0.4), 0.97);
+    Sound.cheer(clamp(80 / d, 0.3, 0.7), 2.5, d / 340);
   }
   updateHUDStatic();
 }
@@ -1082,7 +1013,7 @@ addEventListener('keydown', (e) => {
   if (state.phase !== 'title' && state.phase !== 'result') {
     if (e.code === 'Space') { e.preventDefault(); if (player && !e.repeat) player.swing(); }
     if (e.code === 'KeyF') state.lookUp = !state.lookUp;
-    if (e.code === 'KeyM') Sound.toggle();
+    if (e.code === 'KeyM') setMuteUI(Sound.toggle());
   }
   if (e.code.startsWith('Arrow')) e.preventDefault();
 });
@@ -1296,6 +1227,9 @@ function drawMinimap() {
 // =====================================================================
 // 進行
 // =====================================================================
+function setMuteUI(m) { document.getElementById('muteBtn').textContent = m ? '音 なし' : '音 あり'; }
+document.getElementById('muteBtn').addEventListener('click', (e) => { e.currentTarget.blur(); setMuteUI(Sound.toggle()); });
+
 function startGame() {
   Sound.init();
   resetGame();
@@ -1307,7 +1241,9 @@ function startGame() {
   document.getElementById('touch').classList.toggle('hidden', !isTouch);
   camPos.set(player.pos.x, player.pos.y + 6, player.pos.z + 14);
   showBanner('法螺貝の音を合図に　神旗争奪戦　開始', 3200);
-  Sound.conch(0.2); Sound.conch(3.2);
+  const tEnd = Sound.conchCall(0.3, [2.6, 0.9, 3.2], 0.55);
+  Sound.conchCall(tEnd + 0.4, [2.6, 0.9, 3.2], 0.55, 1.0);
+  Sound.cheer(0.9, 4.5, tEnd + 0.2);
   log('総大将の命により、雲雀ヶ原にて神旗争奪戦を執り行う。', '#ffe');
 }
 function finishGame() {
@@ -1322,7 +1258,7 @@ function finishGame() {
     (top.length ? '<div style="font-size:14px;color:#d9b46c">最多奉納　' + top.map(r => `${GOU[r.gou].name}・${r.name}（${r.score}）`).join('　') + '</div>' : '');
   document.getElementById('result').classList.remove('hidden');
   document.getElementById('touch').classList.add('hidden');
-  Sound.conch();
+  Sound.conchCall(0, [3.0, 1.0, 3.6], 0.55); Sound.cheer(1.0, 6, 0.5);
 }
 
 function update(dt, t) {
@@ -1367,6 +1303,11 @@ function update(dt, t) {
   const pv = player.effSpeed || 0;
   player.hoofAcc = (player.hoofAcc || 0) + dt * (2.2 + pv * 0.55) / (Math.PI * 2) * 4;
   if (player.hoofAcc > 1) { player.hoofAcc -= 1; if (pv > 1) Sound.hoof(clamp(pv / 16, 0, 1) * 0.35); }
+  // 旗が手の届く高さに近づくほど観客がどよめく
+  let ex = 0;
+  for (const f of flags) if (f.state === 'air') ex = Math.max(ex, clamp(1 - (f.pos.y - heightAt(f.pos.x, f.pos.z) - 3) / 20, 0, 1));
+  if (player.carrying) ex = Math.max(ex, 0.7);
+  Sound.setExcitement(ex);
   updateCamera(dt);
   updateHUD();
 }
@@ -1443,5 +1384,5 @@ requestAnimationFrame(loop);
 
 // デバッグ用（?debug でのみ公開）
 if (new URLSearchParams(location.search).has('debug')) {
-  window.__nomaoi = { state, update, startGame, get riders() { return riders; }, get flags() { return flags; }, get player() { return player; } };
+  window.__nomaoi = { state, update, startGame, Sound, get riders() { return riders; }, get flags() { return flags; }, get player() { return player; } };
 }

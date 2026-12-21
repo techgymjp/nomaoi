@@ -83,3 +83,28 @@ body.touch #gouBoard { font-size: 11px; min-width: 100px; }
 #resultBody table { margin: 0 auto 10px; border-collapse: collapse; font-size: 16px; }
 #resultBody td { padding: 4px 14px; border-bottom: 1px solid #5a4024; }
 #resultBody tr.me td { color: #ffd76a; font-weight: bold; }
+#muteBtn { pointer-events: auto; cursor: pointer; color: #fff; font-family: inherit; }
+.howLink { display: inline-block; margin-top: 14px; color: #f2c86a; font-size: 16px; letter-spacing: .3em; text-decoration: none;
+  border-bottom: 1px solid #f2c86a88; padding-bottom: 2px; }
+.howLink:hover { color: #fff; }
+body.touch #muteBtn { font-size: 12px; }
+
+/* 遊び方ページ */
+body.doc { overflow: auto; height: auto; touch-action: auto; -webkit-user-select: text; user-select: text;
+  background: radial-gradient(ellipse at top, #3a1a0a, #0d0603 70%) fixed; }
+.doc main { max-width: 780px; margin: 0 auto; padding: 28px 18px 60px; line-height: 1.9; color: #f0e4cc; }
+.doc h1 { font-size: clamp(30px, 7vw, 48px); text-align: center; letter-spacing: .2em; margin: 0;
+  text-shadow: 0 0 18px #b3260f, 0 3px 4px #000; }
+.doc .subtitle { text-align: center; color: #f2c86a; letter-spacing: .2em; margin-bottom: 26px; }
+.doc section { background: rgba(20,12,6,.7); border: 1px solid #806035; border-radius: 8px; padding: 14px 20px; margin: 18px 0; }
+.doc h2 { font-size: 20px; color: #f2c86a; margin: 0 0 6px; letter-spacing: .1em; }
+.doc table { border-collapse: collapse; width: 100%; }
+.doc td, .doc th { border-bottom: 1px solid #5a4024; padding: 6px 8px; text-align: left; vertical-align: top; }
+.doc th { color: #d9b46c; white-space: nowrap; width: 30%; }
+.doc kbd { background: #3a2414; border: 1px solid #806035; border-radius: 3px; padding: 0 6px; font-family: inherit; }
+.doc ol, .doc ul { padding-left: 1.4em; margin: 6px 0; }
+.doc .back { text-align: center; margin-top: 28px; }
+.doc .back a { display: inline-block; font-size: 22px; padding: 8px 44px; letter-spacing: .3em; color: #fff; text-decoration: none;
+  background: linear-gradient(#c3361a, #7d1a08); border: 2px solid #ffd27a; border-radius: 6px;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+.doc .note { font-size: 13px; color: #b8a888; }

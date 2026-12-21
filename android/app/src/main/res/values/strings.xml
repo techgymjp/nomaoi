@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <!-- ホーム画面に出る短い名前 -->
-    <string name="app_name">野馬追</string>
-    <string name="title_activity_main">相馬野馬追</string>
+    <!-- ホーム画面に出る短い名前（日本語は values-ja） -->
+    <string name="app_name">Nomaoi</string>
+    <string name="title_activity_main">Samurai Horse Festival: Nomaoi</string>
     <string name="package_name">jp.techgym.nomaoi</string>
     <string name="custom_url_scheme">jp.techgym.nomaoi</string>
-    <!-- Google AdMob のアプリ ID。いまは Google 公式のテスト用 ID（AdMob でアプリを登録したら差し替える） -->
+    <!-- Google AdMob のアプリ ID -->
     <string name="admob_app_id">ca-app-pub-6411535997477460~4503111819</string>
 </resources>

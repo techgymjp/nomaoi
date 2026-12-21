@@ -200,3 +200,9 @@ html:not([lang="ja"]):not([lang="zh-TW"]) :is(.doc h1, .doc h2, .doc .subtitle, 
 }
 /* 「届く！」は操作ボタンより上に出す */
 body.touch #reach { bottom: max(34%, 250px); }
+
+/* ウルドゥー語：ナスタアリーク体は行の高さが大きいので、タイトル画面などのカードが画面に収まるよう詰める */
+html[lang="ur"] .card { line-height: 1.5; }
+html[lang="ur"] .card h1 { font-size: clamp(30px, 7.5vw, 56px); line-height: 1.6; }
+html[lang="ur"] .card h2 { font-size: 16px; line-height: 1.8; }
+html[lang="ur"] .card button, html[lang="ur"] .card .langSel { line-height: 1.5; }

@@ -2,6 +2,7 @@
 // 雲雀ヶ原祭場地で、花火から舞い降りる御神旗を騎馬武者たちが奪い合う。
 import * as THREE from 'three';
 import { Sound } from './sound.js';
+import { buildForest, buildMountains, groundDetailTexture, windUniform } from './nature.js';
 
 // =====================================================================
 // 定数・地形
@@ -251,11 +252,13 @@ function lam(color, opts = {}) {
     if (Math.abs(x) < 7 && z < -66 && z > -90) c.lerp(dirt, 0.6);
     // 中央の踏み荒らされた芝
     c.lerp(dirt, clamp(1 - Math.hypot(x, z) / 35, 0, 1) * 0.35);
+    c.multiplyScalar(1.12);
     cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   geo.computeVertexNormals();
-  const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const detail = groundDetailTexture(); detail.repeat.set(140, 140);
+  const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, map: detail }));
   ground.receiveShadow = true;
   scene.add(ground);
 
@@ -263,37 +266,35 @@ function lam(color, opts = {}) {
   const far = new THREE.Mesh(new THREE.RingGeometry(360, 1600, 64, 1).rotateX(-Math.PI / 2), lam(0x6c9440));
   far.position.y = 6.85; scene.add(far);
   // 遠くの阿武隈の山並み
-  const mGeo = new THREE.ConeGeometry(1, 1, 7);
-  for (let i = 0; i < 42; i++) {
-    const a = (i / 42) * Math.PI * 2 + rand(-0.05, 0.05);
-    const d = rand(650, 900);
-    const m = new THREE.Mesh(mGeo, lam(i % 3 ? 0x587a66 : 0x4f6e5f, { flatShading: true }));
-    m.scale.set(rand(140, 260), rand(40, a > Math.PI ? 130 : 70), rand(140, 260));
-    m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d);
-    m.position.y = m.scale.y / 2 + 4;
-    scene.add(m);
-  }
+  buildMountains(scene);
 }
 
 // 羊腸の坂（道）
 {
-  const verts = [], idx = [];
+  const verts = [], idx = [], uvs = [];
   const W = 2.6;
+  let acc = 0;
   for (let i = 0; i < PATH.length; i++) {
     const p = PATH[i];
     const q = PATH[Math.min(i + 1, PATH.length - 1)], o = PATH[Math.max(i - 1, 0)];
     const dx = q.x - o.x, dz = q.y - o.y, L = Math.hypot(dx, dz) || 1;
     const nx = -dz / L, nz = dx / L;
+    if (i > 0) acc += p.distanceTo(PATH[i - 1]);
     for (const s of [-1, 1]) {
       const x = p.x + nx * W * s, z = p.y + nz * W * s;
       verts.push(x, heightAt(x, z) + 0.12, z);
+      uvs.push(s < 0 ? 0 : 1.3, acc / 4);
     }
-    if (i < PATH.length - 1) { const b = i * 2; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+    if (i < PATH.length - 1) { const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-  g.setIndex(idx); g.computeVertexNormals();
-  const road = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xc2a26a, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  g.setIndex(idx);
+  // つづら折りの曲がり角で帯が折り返しても暗くならないよう、法線は上向きに固定
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(verts.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  const roadTex = groundDetailTexture();
+  const road = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xd6b47a, map: roadTex, polygonOffset: true, polygonOffsetFactor: -2 }));
   road.receiveShadow = true;
   scene.add(road);
 }
@@ -339,16 +340,42 @@ function lam(color, opts = {}) {
     if (Math.abs(x) < 16 && z < 0) continue;
     pos.push([x, z]);
   }
-  const geo = new THREE.CapsuleGeometry(0.22, 1.0, 2, 6).translate(0, 0.72, 0);
-  const im = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial(), pos.length);
-  const m = new THREE.Matrix4(), col = new THREE.Color();
-  const palette = [0xffffff, 0xe8e2d0, 0x2a3e6a, 0xc23b3b, 0x333333, 0xf0d060, 0x6da0d8, 0xf2a0b0, 0x5a8a50, 0x996633];
+  // 観客：脚・胴・頭・髪（帽子）を別々のインスタンスで描く
+  const legsG = new THREE.CylinderGeometry(0.15, 0.13, 0.82, 5, 1, true).translate(0, 0.41, 0);
+  const torsoG = new THREE.CylinderGeometry(0.19, 0.17, 0.62, 6, 1, true).translate(0, 1.12, 0);
+  const shoulderG = new THREE.SphereGeometry(0.2, 6, 2, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.05, 0.45, 0.8).translate(0, 1.42, 0);
+  const headG = new THREE.IcosahedronGeometry(0.12, 0).translate(0, 1.6, 0);
+  const hairG = new THREE.SphereGeometry(0.13, 6, 3, 0, Math.PI * 2, 0, Math.PI * 0.55).translate(0, 1.62, -0.01);
+  const hatG = new THREE.CylinderGeometry(0.1, 0.3, 0.12, 8).translate(0, 1.72, 0);
+  const N = pos.length;
+  const mk = (g, mat) => { const im = new THREE.InstancedMesh(g, mat, N); scene.add(im); return im; };
+  const legs = mk(legsG, new THREE.MeshLambertMaterial()), torso = mk(torsoG, new THREE.MeshLambertMaterial()),
+    shoulder = mk(shoulderG, new THREE.MeshLambertMaterial()), head = mk(headG, new THREE.MeshLambertMaterial()),
+    hair = mk(hairG, new THREE.MeshLambertMaterial()), hat = mk(hatG, new THREE.MeshLambertMaterial());
+  hat.count = 0;
+  const m = new THREE.Matrix4(), col = new THREE.Color(), qq = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+  const shirts = [0xf4f4f0, 0xe8e2d0, 0x2a3e6a, 0xc23b3b, 0x3a3a3a, 0xf0d060, 0x6da0d8, 0xf2a0b0, 0x5a8a50, 0x8a6a4a, 0xffffff, 0x1f2f4f];
+  const pants = [0x1f2633, 0x2a2a2a, 0x3b4a6b, 0x6b5a45, 0xd8d0c0, 0x222a3a];
+  const hats = [0xe6d29a, 0xffffff, 0x2a3a6a, 0xd84a4a, 0xf2e6c0];
+  const hatIdx = [];
   pos.forEach(([x, z], i) => {
-    m.makeTranslation(x, heightAt(x, z), z);
-    im.setMatrixAt(i, m);
-    im.setColorAt(i, col.setHex(pick(palette)));
+    const sit = Math.random() < 0.3;
+    const h = rand(0.88, 1.08) * (sit ? 0.62 : 1);
+    qq.setFromAxisAngle(Y, Math.atan2(-x, -z) + rand(-0.6, 0.6));
+    const p = new THREE.Vector3(x, heightAt(x, z) - (sit ? 0.05 : 0), z);
+    m.compose(p, qq, new THREE.Vector3(1, h, 1));
+    for (const im of [legs, torso, shoulder, head, hair]) im.setMatrixAt(i, m);
+    // 座っている人は脚を前に投げ出す形で短く見える
+    if (sit) { m.compose(p, qq, new THREE.Vector3(1.2, 0.35, 1.4)); legs.setMatrixAt(i, m); }
+    legs.setColorAt(i, col.setHex(pick(pants)));
+    const sc = pick(shirts); torso.setColorAt(i, col.setHex(sc)); shoulder.setColorAt(i, col.setHex(sc));
+    head.setColorAt(i, col.setHSL(0.07, rand(0.35, 0.5), rand(0.55, 0.7)));
+    hair.setColorAt(i, col.setHex(Math.random() < 0.15 ? 0x6a5a50 : 0x151210));
+    if (Math.random() < 0.3) { m.compose(p, qq, new THREE.Vector3(1, h, 1)); hatIdx.push([m.clone(), pick(hats)]); }
   });
-  scene.add(im);
+  hatIdx.forEach(([mm, c], i) => { hat.setMatrixAt(i, mm); hat.setColorAt(i, col.setHex(c)); });
+  hat.count = hatIdx.length;
+  const im = torso;
   // 日傘
   const ug = new THREE.ConeGeometry(0.75, 0.35, 8).translate(0, 2.1, 0);
   const um = new THREE.InstancedMesh(ug, new THREE.MeshLambertMaterial(), 380);
@@ -371,31 +398,34 @@ function lam(color, opts = {}) {
     g.position.set(x, heightAt(x, z), z); g.rotation.y = -a + Math.PI / 2;
     scene.add(g);
   }
-  // 木々（松・杉）
+  // 木々（クロマツ・スギ・広葉樹）
   const trees = [];
-  for (let tries = 0; trees.length < 520 && tries < 6000; tries++) {
-    const a = rand(0, Math.PI * 2), r = rand(1.5, 2.6);
-    let x = Math.cos(a) * FIELD_A * r, z = Math.sin(a) * FIELD_B * r;
-    if (Math.random() < 0.45) { // 本陣山の木立
-      const aa = rand(0, Math.PI * 2), rr = rand(10, HILL.r * 0.95);
-      x = HILL.x + Math.cos(aa) * rr; z = HILL.z + Math.sin(aa) * rr;
-      if (distToPath(x, z) < 10 || Math.hypot(x - SUMMIT.x, z - SUMMIT.z) < SUMMIT.r + 6) continue;
-      if (z > HILL.z + 20 && Math.abs(x) < 26) continue; // 坂の正面は開ける
-    }
-    trees.push([x, z, rand(0.8, 1.5)]);
+  const put = (x, z, kind, s) => trees.push({ x, y: heightAt(x, z) - 0.3, z, kind, s, shadow: hillH(x, z) > 0.5 || ovalR(x, z) < 1.75 });
+  // 本陣山の木立（松と杉が中心）
+  for (let tries = 0; tries < 4000 && trees.length < 260; tries++) {
+    const aa = rand(0, Math.PI * 2), rr = rand(8, HILL.r * 0.97);
+    const x = HILL.x + Math.cos(aa) * rr, z = HILL.z + Math.sin(aa) * rr;
+    if (distToPath(x, z) < 7 || Math.hypot(x - SUMMIT.x, z - SUMMIT.z) < SUMMIT.r + 5) continue;
+    if (z > HILL.z + 22 && Math.abs(x) < 24) continue; // 坂の正面は開ける
+    if (trees.some(t => Math.hypot(t.x - x, t.z - z) < 3.2)) continue;
+    const r = Math.random();
+    put(x, z, r < 0.5 ? 'pine' : r < 0.85 ? 'cedar' : 'broad', rand(0.85, 1.2));
   }
-  const cone = new THREE.ConeGeometry(2.2, 7, 7).translate(0, 7, 0);
-  const trunk = new THREE.CylinderGeometry(0.25, 0.35, 4, 5).translate(0, 2, 0);
-  const cm = new THREE.InstancedMesh(cone, new THREE.MeshLambertMaterial(), trees.length);
-  const tm = new THREE.InstancedMesh(trunk, lam(0x5b3a22), trees.length);
-  const q = new THREE.Quaternion();
-  trees.forEach(([x, z, s], i) => {
-    m.compose(new THREE.Vector3(x, heightAt(x, z) - 0.2, z), q, new THREE.Vector3(s, s * rand(0.9, 1.3), s));
-    cm.setMatrixAt(i, m); tm.setMatrixAt(i, m);
-    cm.setColorAt(i, col.setHSL(rand(0.27, 0.33), rand(0.35, 0.5), rand(0.18, 0.27)));
-  });
-  cm.castShadow = true;
-  scene.add(cm, tm);
+  // 祭場地を囲む林（土手の外側）
+  for (let tries = 0; tries < 9000 && trees.length < 900; tries++) {
+    const a = rand(0, Math.PI * 2), r = rand(1.5, 2.75);
+    const x = Math.cos(a) * FIELD_A * r, z = Math.sin(a) * FIELD_B * r;
+    if (Math.abs(x) > 375 || z > 315 || z < -435) continue;
+    if (Math.hypot(x - HILL.x, z - HILL.z) < HILL.r + 4) continue;
+    // 木立のまとまり（ノイズで林と空き地を作る）
+    const nn = Math.sin(x * 0.03 + 1.3) * Math.cos(z * 0.035 - 0.7) + Math.sin(x * 0.011 - z * 0.013) * 0.6;
+    if (nn < -0.15 && r < 2.2) continue;
+    if (trees.some(t => Math.hypot(t.x - x, t.z - z) < 4)) continue;
+    const k = Math.random();
+    put(x, z, k < 0.4 ? 'cedar' : k < 0.75 ? 'pine' : 'broad', rand(0.8, 1.25));
+  }
+  buildForest(scene, trees.filter(t => t.shadow), true);
+  buildForest(scene, trees.filter(t => !t.shadow), false);
 }
 
 // 本陣（陣幕・総大将・幟）
@@ -1352,6 +1382,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const t = now / 1000;
+  windUniform.value = t;
   if (state.phase === 'title' || state.phase === 'result') {
     if (state.phase === 'title') {
       if (demo[0].root.parent !== scene) demo.forEach(r => scene.add(r.root));
@@ -1384,5 +1415,6 @@ requestAnimationFrame(loop);
 
 // デバッグ用（?debug でのみ公開）
 if (new URLSearchParams(location.search).has('debug')) {
+  window.__r = renderer;
   window.__nomaoi = { state, update, startGame, Sound, get riders() { return riders; }, get flags() { return flags; }, get player() { return player; } };
 }

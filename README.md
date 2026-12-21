@@ -30,6 +30,7 @@
 - [three.js](https://threejs.org/) r188（`vendor/` に同梱、MIT License）
 - ビルド不要の静的サイト。`index.html` を GitHub Pages（main ブランチ / ルート）で配信します。
 - 法螺貝・歓声・花火などの効果音は Web Audio API で合成しています（`sound.js`）。
+- 木々（クロマツ・スギ・広葉樹）、地面の質感、山並みは手続き的に生成しています（`nature.js`）。
 
 ローカルで試すには:
 ```bash

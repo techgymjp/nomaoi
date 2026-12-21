@@ -108,3 +108,6 @@ body.doc { overflow: auto; height: auto; touch-action: auto; -webkit-user-select
   background: linear-gradient(#c3361a, #7d1a08); border: 2px solid #ffd27a; border-radius: 6px;
   font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
 .doc .note { font-size: 13px; color: #b8a888; }
+/* 遊び方ページはスクロール可能にする（ゲーム画面用のスクロール禁止を解除） */
+html.doc, html.doc body { overflow: auto; height: auto; min-height: 100%; touch-action: auto; overscroll-behavior: auto; }
+html.doc { background: #0d0603; -webkit-overflow-scrolling: touch; }

@@ -1401,12 +1401,13 @@ function update(dt, t) {
   langSelect(document.getElementById('langSel'), applyLang);
   applyLang();
   // 成績のシェア：スマホは端末の共有メニュー、使えなければ X の投稿画面
+  const SHARE_URL = 'https://techgym.jp/column/claude-code-game-nomaoi/';
   document.getElementById('shareBtn').onclick = async () => {
-    const url = location.origin + location.pathname.replace(/index\.html$/, '');
+    const url = SHARE_URL;
     const text = state.shareText || gameName();
     const nativeShare = plugin('Share');
     if (nativeShare) {
-      try { await nativeShare.share({ title: document.title, text: text + '\n' + tr('tags'), url: 'https://techgymjp.github.io/nomaoi/', dialogTitle: tr('share') }); } catch (e) { /* キャンセル */ }
+      try { await nativeShare.share({ title: document.title, text: text + '\n' + tr('tags'), url, dialogTitle: tr('share') }); } catch (e) { /* キャンセル */ }
       return;
     }
     if (navigator.share) {

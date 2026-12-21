@@ -1,0 +1,85 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+  -webkit-user-select: none; user-select: none; touch-action: none; }
+#app { position: fixed; inset: 0; }
+#app canvas { display: block; }
+.hidden { display: none !important; }
+.mincho, h1, h2, .rank, #banner { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "MS PMincho", serif; }
+
+.panel { background: rgba(20, 12, 6, .62); border: 1px solid rgba(214, 170, 90, .55);
+  border-radius: 6px; padding: 6px 12px; font-size: 15px; text-shadow: 0 1px 2px #000; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#topbar { position: absolute; top: 10px; left: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+#topbar b { color: #ffd76a; font-size: 20px; }
+#carrying { color: #ffef9a; font-weight: bold; animation: blink 0.8s infinite alternate; }
+@keyframes blink { from { opacity: 1 } to { opacity: .45 } }
+
+#guide { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); text-align: center; }
+#arrow { font-size: 34px; color: #ffe15a; text-shadow: 0 0 6px #000, 0 0 2px #000; display: inline-block; transition: transform .08s linear; }
+#guideText { font-size: 15px; text-shadow: 0 1px 3px #000, 0 0 2px #000; margin-top: -4px; }
+
+#markers .mk { position: absolute; transform: translate(-50%, -100%); font-size: 12px; font-weight: bold;
+  text-shadow: 0 0 3px #000, 0 0 2px #000; white-space: nowrap; text-align: center; }
+
+#reach { position: absolute; left: 50%; bottom: 26%; transform: translateX(-50%); font-size: 24px; font-weight: bold;
+  color: #fff27a; text-shadow: 0 0 8px #a40, 0 2px 3px #000; animation: blink .3s infinite alternate; }
+
+#log { position: absolute; left: 10px; bottom: 120px; width: min(460px, 60vw); font-size: 14px; }
+#log div { background: rgba(0, 0, 0, .45); margin-top: 3px; padding: 3px 8px; border-left: 3px solid #d6aa5a; transition: opacity 1s; }
+
+#banner { position: absolute; top: 30%; left: 0; right: 0; text-align: center; font-size: clamp(22px, 4.2vw, 50px);
+  color: #fff; text-shadow: 0 0 12px #600, 0 3px 6px #000; letter-spacing: .15em; }
+
+#stamina { position: absolute; left: 10px; bottom: 90px; width: 200px; height: 14px; background: rgba(0,0,0,.5);
+  border: 1px solid #b89150; border-radius: 3px; overflow: hidden; }
+#staminaBar { height: 100%; width: 100%; background: linear-gradient(90deg, #b8451d, #f2c14e); }
+#stamina span { position: absolute; left: 6px; top: -1px; font-size: 11px; text-shadow: 0 0 2px #000; }
+
+#minimap { position: absolute; right: 10px; bottom: 10px; background: rgba(10, 20, 10, .55);
+  border: 1px solid rgba(214, 170, 90, .6); border-radius: 6px; }
+#gouBoard { position: absolute; right: 10px; top: 10px; font-size: 13px; line-height: 1.55; min-width: 130px; }
+#gouBoard .sw { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 1px solid #fff8; }
+#gouBoard .me { color: #ffd76a; font-weight: bold; }
+#keys { position: absolute; left: 10px; bottom: 10px; font-size: 12px; opacity: .85; max-width: 60vw; }
+
+/* touch */
+#touch { position: fixed; inset: 0; pointer-events: none; }
+#stick { position: absolute; left: 24px; bottom: 30px; width: 140px; height: 140px; border-radius: 50%;
+  background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); pointer-events: auto; }
+#knob { position: absolute; left: 45px; top: 45px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,230,160,.6); }
+#touch button { position: absolute; pointer-events: auto; border-radius: 50%; border: 2px solid #f2d48a;
+  background: rgba(120, 30, 10, .65); color: #fff; font-size: 20px; font-weight: bold; font-family: inherit; }
+#btnWhip { right: 30px; bottom: 50px; width: 96px; height: 96px; font-size: 28px; }
+#btnDash { right: 140px; bottom: 30px; width: 72px; height: 72px; }
+#btnLook { right: 40px; bottom: 165px; width: 64px; height: 64px; font-size: 16px; }
+body.touch #keys, body.touch #stamina { display: none; }
+body.touch #minimap { right: auto; left: 10px; top: 60px; bottom: auto; width: 130px; height: 124px; }
+body.touch #log { bottom: 190px; }
+body.touch #gouBoard { font-size: 11px; min-width: 100px; }
+
+/* screens */
+.screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10;
+  background: radial-gradient(ellipse at center, rgba(40,10,0,.35), rgba(0,0,0,.7)); overflow: auto; padding: 12px; }
+.card { background: linear-gradient(#24160cee, #120a05ee); border: 2px solid #c9a15a; border-radius: 10px;
+  padding: 22px 28px; max-width: 720px; width: 100%; text-align: center; box-shadow: 0 0 40px #000; }
+.card .sub { color: #d9b46c; font-size: 13px; letter-spacing: .2em; }
+.card h1 { font-size: clamp(40px, 9vw, 72px); margin: 4px 0 0; letter-spacing: .25em; color: #fff;
+  text-shadow: 0 0 18px #b3260f, 0 3px 4px #000; }
+.card h2 { font-size: clamp(20px, 4vw, 30px); margin: 0 0 12px; color: #f2c86a; letter-spacing: .2em; }
+.lead { font-size: 14px; line-height: 1.9; color: #f0e4cc; }
+.row { margin: 12px 0; }
+.label { font-size: 13px; color: #d9b46c; margin-bottom: 6px; }
+.choices { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.choices button { background: #3a2414; color: #f5e7c8; border: 1px solid #806035; border-radius: 4px; padding: 6px 12px;
+  font-size: 15px; cursor: pointer; font-family: inherit; }
+.choices button.sel { background: #9c2a12; border-color: #ffd27a; color: #fff; }
+#startBtn, #againBtn { margin-top: 10px; font-size: 26px; padding: 10px 56px; letter-spacing: .4em; cursor: pointer;
+  background: linear-gradient(#c3361a, #7d1a08); color: #fff; border: 2px solid #ffd27a; border-radius: 6px;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+#startBtn:hover, #againBtn:hover { filter: brightness(1.15); }
+.how { margin-top: 14px; font-size: 12px; line-height: 1.8; color: #cdbb98; text-align: left; }
+.rank { font-size: 30px; color: #ffd76a; margin: 8px 0 14px; }
+#resultBody table { margin: 0 auto 10px; border-collapse: collapse; font-size: 16px; }
+#resultBody td { padding: 4px 14px; border-bottom: 1px solid #5a4024; }
+#resultBody tr.me td { color: #ffd76a; font-weight: bold; }

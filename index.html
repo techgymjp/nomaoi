@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>相馬野馬追 ― 神旗争奪戦</title>
-<meta name="description" content="雲雀ヶ原祭場地で繰り広げられる相馬野馬追「神旗争奪戦」を3Dで再現したブラウザゲーム。">
+<meta name="description" content="雲雀ヶ原祭場地で繰り広げられる相馬野馬追「神旗争奪戦」を3Dで再現したブラウザゲーム。 A 3D browser game recreating the Battle for the Sacred Flags at Soma Nomaoi, available in 20 languages.">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js" } }
@@ -16,9 +16,9 @@
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div id="topbar">
-    <div class="panel" id="roundInfo">花火 <b id="shellNo">0</b> / <span id="shellTotal">10</span> 発</div>
-    <div class="panel" id="scoreInfo">奉納 <b id="playerScore">0</b> 旗<span id="carrying" class="hidden">　御神旗 所持中！</span></div>
-    <div class="panel" id="windInfo" title="風（旗が流される向き）"><span id="windArrow">↑</span><span id="windText">-</span></div>
+    <div class="panel" id="roundInfo"><b id="shellNo">0</b> / <span id="shellTotal">10</span></div>
+    <div class="panel" id="scoreInfo"><b id="playerScore">0</b><span id="carrying" class="hidden"></span></div>
+    <div class="panel" id="windInfo"><span id="windArrow">↑</span><span id="windText">-</span></div>
   </div>
   <div id="guide">
     <div id="arrow">▲</div>
@@ -27,7 +27,7 @@
   <div id="markers"></div>
   <div id="log"></div>
   <div id="banner" class="hidden"></div>
-  <div id="reach" class="hidden">届く！　鞭を振れ［Space］</div>
+  <div id="reach" class="hidden"></div>
   <canvas id="minimap" width="200" height="190"></canvas>
   <div id="gouBoard" class="panel"></div>
 </div>
@@ -35,48 +35,52 @@
 <!-- Touch controls -->
 <div id="touch" class="hidden">
   <div id="stick"><div id="knob"></div></div>
-  <button id="btnWhip">鞭</button>
-  <button id="btnDash">疾駆</button>
-  <button id="btnLook">見上</button>
+  <button id="btnWhip"></button>
+  <button id="btnDash"></button>
+  <button id="btnLook"></button>
 </div>
 
 <!-- Title -->
 <div id="title" class="screen">
   <div class="card">
-    <h1>相馬野馬追</h1>
-    <h2>― 神旗争奪戦 ―</h2>
+    <h1 data-i18n="title">相馬野馬追</h1>
+    <h2 id="subTitle">― 神旗争奪戦 ―</h2>
     <div class="row">
-      <div class="label">所属する郷</div>
+      <div class="label" data-i18n="lblGou"></div>
       <div id="gouSelect" class="choices"></div>
     </div>
     <div class="row">
-      <div class="label">打ち上げ花火</div>
+      <div class="label" data-i18n="lblShells"></div>
       <div id="shellSelect" class="choices">
-        <button data-n="10" class="sel">10発</button>
-        <button data-n="20">20発</button>
+        <button data-n="10" class="sel">10</button>
+        <button data-n="20">20</button>
       </div>
     </div>
     <div class="row">
-      <div class="label">音</div>
+      <div class="label" data-i18n="lblSound"></div>
       <div id="soundSelect" class="choices">
-        <button data-mute="0" class="sel">あり</button>
-        <button data-mute="1">なし</button>
+        <button data-mute="0" class="sel" data-i18n="on"></button>
+        <button data-mute="1" data-i18n="off"></button>
       </div>
     </div>
-    <button id="startBtn" disabled>音を読み込み中…</button>
-    <div><a class="howLink" href="howto.html">遊び方</a></div>
+    <div class="row">
+      <div class="label" data-i18n="lblLang"></div>
+      <select id="langSel" class="langSel"></select>
+    </div>
+    <button id="startBtn" disabled>…</button>
+    <div><a class="howLink" href="howto.html" data-i18n="howto"></a></div>
   </div>
 </div>
 
 <!-- Result -->
 <div id="result" class="screen hidden">
   <div class="card">
-    <h2>神旗争奪戦　終了</h2>
+    <h2 data-i18n="resHead"></h2>
     <div id="resultTitle" class="rank"></div>
     <div id="resultBody"></div>
-    <button id="shareBtn">成績をシェア</button>
-    <button id="againBtn">再び出陣</button>
-    <div><a class="howLink" href="howto.html">遊び方</a></div>
+    <button id="shareBtn" data-i18n="share"></button>
+    <button id="againBtn" data-i18n="again"></button>
+    <div><a class="howLink" href="howto.html" data-i18n="howto"></a></div>
   </div>
 </div>
 

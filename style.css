@@ -136,3 +136,27 @@ body.touch #reach { font-size: 18px; bottom: 34%; }
 #windArrow { display: inline-block; font-weight: bold; color: #bfe6ff; margin-right: 4px; transition: transform .1s linear; }
 #shareBtn { background: linear-gradient(#2b4f7a, #142a45); font-size: 20px; padding: 8px 28px; letter-spacing: .2em; margin-right: 10px; }
 body.touch #windArrow, #windArrow { font-size: 1.25em; line-height: 1; }
+
+/* 距離・高さの数字は大きく */
+#guideText .num { font-size: 1.9em; font-weight: 800; color: #ffe27a; vertical-align: -0.1em; margin: 0 1px; }
+#markers .mk .num { font-size: 1.6em; }
+body.touch #guide { top: 140px; width: 96vw; }
+body.touch #guideText { font-size: 13px; line-height: 1.25; }
+body.touch #guideText .num { font-size: 2em; }
+
+/* 言語 */
+.langSel { background: #3a2414; color: #f5e7c8; border: 1px solid #806035; border-radius: 4px; padding: 6px 10px;
+  font-size: 15px; font-family: inherit; max-width: 100%; }
+#touch button.long { font-size: 13px !important; line-height: 1.1; padding: 4px; overflow-wrap: anywhere; }
+.howLink { letter-spacing: .1em; }
+html:not([lang="ja"]) .card h1 { letter-spacing: .04em; }
+html:not([lang="ja"]) .card h2 { letter-spacing: .02em; }
+html:not([lang="ja"]) #startBtn, html:not([lang="ja"]) #againBtn, html:not([lang="ja"]) #shareBtn { letter-spacing: .05em; padding-left: 28px; padding-right: 28px; }
+/* アラビア語・ウルドゥー語：ゲーム画面の配置は左右そのまま、文字だけ右から左 */
+#hud, #touch { direction: ltr; }
+#hud .panel, #guideText, #reach, #markers .mk { unicode-bidi: plaintext; }
+.doc .langRow { text-align: end; margin-bottom: 8px; }
+.doc td, .doc th { text-align: start; }
+html:not([lang="ja"]) .doc th { white-space: normal; }
+html:not([lang="ja"]) .doc h1, html:not([lang="ja"]) .doc .subtitle { letter-spacing: .03em; }
+html:not([lang="ja"]):not([lang="zh-TW"]) :is(.doc h1, .doc h2, .doc .subtitle, .card h1, .card h2, .howLink, #startBtn, #againBtn, #shareBtn) { letter-spacing: 0; }

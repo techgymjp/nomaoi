@@ -4,6 +4,11 @@ import * as THREE from 'three';
 import { Sound } from './sound.js';
 import { buildHorseRider, animateRig } from './rider.js';
 import { buildForest, buildMountains, groundDetailTexture, windUniform } from './nature.js';
+import { t as tr, lang, langSelect } from './i18n.js';
+
+// スマホなど非力な端末では描画を軽くする（?low / ?high で強制）
+const QS = new URLSearchParams(location.search);
+const LOW = QS.has('low') || (!QS.has('high') && (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window));
 
 // =====================================================================
 // 定数・地形
@@ -16,18 +21,19 @@ const SUMMIT = { x: 0, z: -128, r: 8.5 };       // 頂の本陣
 const PATH_PTS = [
   [0, -66], [0, -84], [-17, -92], [15, -99], [-12, -106], [7, -112], [0, -119], [0, -124],
 ];
-const NUM_AI = 40;
+const NUM_AI = LOW ? 26 : 40;
 const FLAG_COLORS = [0xf2c200, 0x1f5fd0]; // 御神旗（二本）
 const FALL_SPEED = 3.0;
 const GRAV = 9.8;
 
 const GOU = [
-  { name: '宇多郷', color: '#c62828' },
-  { name: '北郷', color: '#1e4fa3' },
-  { name: '中ノ郷', color: '#2e8b3a' },
-  { name: '小高郷', color: '#7b2d91' },
-  { name: '標葉郷', color: '#d4880f' },
+  { color: '#c62828' },
+  { color: '#1e4fa3' },
+  { color: '#2e8b3a' },
+  { color: '#7b2d91' },
+  { color: '#d4880f' },
 ];
+GOU.forEach((g, i) => Object.defineProperty(g, 'name', { get: () => tr('gou')[i] }));
 const SURNAMES = ['相馬', '門馬', '木幡', '佐藤', '志賀', '岡田', '泉田', '堀内', '大和田', '青田', '西', '鈴木', '高野', '只野', '荒',
   '標葉', '黒木', '中村', '新妻', '大内', '紺野', '渡部', '今野', '松本'];
 const GIVEN = ['五郎', '新左衛門', '弥太郎', '主水', '左近', '源八', '兵庫', '小太郎', '与一', '平馬', '次郎兵衛', '勘解由',
@@ -91,8 +97,11 @@ function terrainSpeedFactor(x, z) {
 // レンダラ・シーン
 // =====================================================================
 const app = document.getElementById('app');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+const renderer = new THREE.WebGLRenderer({ antialias: !LOW, powerPreference: 'high-performance' });
+// 解像度：スマホは低めから始め、フレーム時間を見て自動で上げ下げする
+const PR_MAX = Math.min(window.devicePixelRatio, LOW ? 1.5 : 1.75), PR_MIN = Math.min(PR_MAX, LOW ? 0.7 : 1);
+let pixelRatio = LOW ? Math.min(PR_MAX, 1.1) : PR_MAX;
+renderer.setPixelRatio(pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -122,7 +131,7 @@ camera.position.set(0, 30, 120);
   scene.add(new THREE.Mesh(geo, mat));
   // 夏雲
   const cloudTex = makeSoftTexture(255, 255, 255);
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < (LOW ? 10 : 26); i++) {
     const a = rand(0, Math.PI * 2), d = rand(500, 1100);
     const grp = new THREE.Group();
     for (let k = 0; k < 6; k++) {
@@ -140,7 +149,7 @@ scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x5d7040, 1.25));
 const sun = new THREE.DirectionalLight(0xfff1d6, 2.4);
 sun.position.set(80, 140, 60);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(LOW ? 1024 : 2048, LOW ? 1024 : 2048);
 const SC = sun.shadow.camera;
 SC.left = -55; SC.right = 55; SC.top = 55; SC.bottom = -55; SC.near = 10; SC.far = 400;
 sun.shadow.bias = -0.0005;
@@ -334,7 +343,7 @@ function lam(color, opts = {}) {
 // 観客（土手の上）・テント・木々
 {
   const pos = [];
-  for (let tries = 0; pos.length < 3600 && tries < 20000; tries++) {
+  for (let tries = 0; pos.length < (LOW ? 1700 : 3600) && tries < 20000; tries++) {
     const a = rand(0, Math.PI * 2), r = rand(1.11, 1.42);
     const x = Math.cos(a) * FIELD_A * r, z = Math.sin(a) * FIELD_B * r;
     if (Math.hypot(x - HILL.x, z - HILL.z) < HILL.r + 6) continue;
@@ -379,8 +388,9 @@ function lam(color, opts = {}) {
   const im = torso;
   // 日傘
   const ug = new THREE.ConeGeometry(0.75, 0.35, 8).translate(0, 2.1, 0);
-  const um = new THREE.InstancedMesh(ug, new THREE.MeshLambertMaterial(), 380);
-  for (let i = 0; i < 380; i++) {
+  const NU = LOW ? 180 : 380;
+  const um = new THREE.InstancedMesh(ug, new THREE.MeshLambertMaterial(), NU);
+  for (let i = 0; i < NU; i++) {
     const [x, z] = pick(pos);
     m.makeTranslation(x + 0.2, heightAt(x, z), z);
     um.setMatrixAt(i, m); um.setColorAt(i, col.setHex(pick([0xffffff, 0xff8fa8, 0x89b4f0, 0xf6d36a, 0x222222])));
@@ -403,7 +413,7 @@ function lam(color, opts = {}) {
   const trees = [];
   const put = (x, z, kind, s) => trees.push({ x, y: heightAt(x, z) - 0.3, z, kind, s, shadow: hillH(x, z) > 0.5 || ovalR(x, z) < 1.75 });
   // 本陣山の木立（松と杉が中心）
-  for (let tries = 0; tries < 4000 && trees.length < 260; tries++) {
+  for (let tries = 0; tries < 4000 && trees.length < (LOW ? 170 : 260); tries++) {
     const aa = rand(0, Math.PI * 2), rr = rand(8, HILL.r * 0.97);
     const x = HILL.x + Math.cos(aa) * rr, z = HILL.z + Math.sin(aa) * rr;
     if (distToPath(x, z) < 7 || Math.hypot(x - SUMMIT.x, z - SUMMIT.z) < SUMMIT.r + 5) continue;
@@ -413,7 +423,7 @@ function lam(color, opts = {}) {
     put(x, z, r < 0.5 ? 'pine' : r < 0.85 ? 'cedar' : 'broad', rand(0.85, 1.2));
   }
   // 祭場地を囲む林（土手の外側）
-  for (let tries = 0; tries < 9000 && trees.length < 900; tries++) {
+  for (let tries = 0; tries < 9000 && trees.length < (LOW ? 560 : 900); tries++) {
     const a = rand(0, Math.PI * 2), r = rand(1.5, 2.75);
     const x = Math.cos(a) * FIELD_A * r, z = Math.sin(a) * FIELD_B * r;
     if (Math.abs(x) > 375 || z > 315 || z < -435) continue;
@@ -425,7 +435,7 @@ function lam(color, opts = {}) {
     const k = Math.random();
     put(x, z, k < 0.4 ? 'cedar' : k < 0.75 ? 'pine' : 'broad', rand(0.8, 1.25));
   }
-  buildForest(scene, trees.filter(t => t.shadow), true);
+  buildForest(scene, trees.filter(t => t.shadow), !LOW);
   buildForest(scene, trees.filter(t => !t.shadow), false);
 }
 
@@ -497,34 +507,69 @@ const LAUNCH = new THREE.Vector3(0, 0, 0);
 // パーティクル（煙・土埃）
 // =====================================================================
 class Particles {
+  // 煙・土埃は1つの Points にまとめて1回で描く（スプライトを個別に描くと端末が重くなる）
   constructor(count, tex, blending = THREE.NormalBlending) {
+    this.n = count; this.i = 0;
+    this.pos = new Float32Array(count * 3); this.col = new Float32Array(count * 3);
+    this.size = new Float32Array(count); this.alpha = new Float32Array(count);
     this.items = [];
-    for (let i = 0; i < count; i++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0, blending }));
-      s.visible = false; scene.add(s);
-      this.items.push({ s, life: 0, max: 1, v: new THREE.Vector3(), g0: 1, g1: 1, a: 1, drag: 0 });
-    }
-    this.i = 0;
+    for (let k = 0; k < count; k++) this.items.push({ on: false, life: 0, max: 1, v: new THREE.Vector3(), g0: 1, g1: 1, a: 1, drag: 0 });
+    const g = new THREE.BufferGeometry();
+    this.aPos = new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage);
+    this.aCol = new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage);
+    this.aSize = new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage);
+    this.aAlpha = new THREE.BufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('position', this.aPos); g.setAttribute('pcolor', this.aCol);
+    g.setAttribute('psize', this.aSize); g.setAttribute('palpha', this.aAlpha);
+    this.mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending,
+      uniforms: { map: { value: tex }, scale: { value: 500 } },
+      vertexShader: `attribute float psize; attribute float palpha; attribute vec3 pcolor;
+        uniform float scale; varying float vA; varying vec3 vC;
+        void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = palpha > 0.0 ? psize * scale / max(0.5, -mv.z) : 0.0;
+          gl_Position = projectionMatrix * mv; vA = palpha; vC = pcolor; }`,
+      fragmentShader: `uniform sampler2D map; varying float vA; varying vec3 vC;
+        void main() { vec4 t = texture2D(map, gl_PointCoord); float a = t.a * vA; if (a < 0.004) discard;
+          gl_FragColor = vec4(vC * t.rgb, a);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    this.points = new THREE.Points(g, this.mat);
+    this.points.frustumCulled = false; this.points.renderOrder = 2;
+    scene.add(this.points);
   }
   emit(p, v, life, size0, size1, color, alpha = 1, drag = 0) {
-    const it = this.items[this.i]; this.i = (this.i + 1) % this.items.length;
-    it.s.position.copy(p); it.v.copy(v); it.life = 0; it.max = life; it.g0 = size0; it.g1 = size1; it.a = alpha; it.drag = drag;
-    it.s.material.color.set(color); it.s.visible = true;
+    const k = this.i; this.i = (this.i + 1) % this.n;
+    const it = this.items[k];
+    it.on = true; it.v.copy(v); it.life = 0; it.max = life; it.g0 = size0; it.g1 = size1; it.a = alpha; it.drag = drag;
+    this.pos[k * 3] = p.x; this.pos[k * 3 + 1] = p.y; this.pos[k * 3 + 2] = p.z;
+    _pc.set(color); this.col[k * 3] = _pc.r; this.col[k * 3 + 1] = _pc.g; this.col[k * 3 + 2] = _pc.b;
+    this.aCol.needsUpdate = true;
   }
   update(dt, wind) {
-    for (const it of this.items) {
-      if (!it.s.visible) continue;
+    // 画面上の大きさ＝世界での大きさ × 画面の高さ /(2·tan(視野角/2)·距離)
+    this.mat.uniforms.scale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+    let any = false;
+    for (let k = 0; k < this.n; k++) {
+      const it = this.items[k];
+      if (!it.on) continue;
+      any = true;
       it.life += dt;
       const t = it.life / it.max;
-      if (t >= 1) { it.s.visible = false; continue; }
+      if (t >= 1) { it.on = false; this.alpha[k] = 0; continue; }
       it.v.multiplyScalar(Math.exp(-it.drag * dt));
       if (wind) { it.v.x += (wind.x - it.v.x) * 0.3 * dt; it.v.z += (wind.y - it.v.z) * 0.3 * dt; }
-      it.s.position.addScaledVector(it.v, dt);
-      it.s.scale.setScalar(lerp(it.g0, it.g1, Math.sqrt(t)));
-      it.s.material.opacity = it.a * (t < 0.1 ? t / 0.1 : 1 - (t - 0.1) / 0.9);
+      this.pos[k * 3] += it.v.x * dt; this.pos[k * 3 + 1] += it.v.y * dt; this.pos[k * 3 + 2] += it.v.z * dt;
+      this.size[k] = lerp(it.g0, it.g1, Math.sqrt(t));
+      this.alpha[k] = it.a * (t < 0.1 ? t / 0.1 : 1 - (t - 0.1) / 0.9);
     }
+    if (any || this.wasAny) { this.aPos.needsUpdate = this.aSize.needsUpdate = this.aAlpha.needsUpdate = true; }
+    this.wasAny = any;
   }
 }
+const _pc = new THREE.Color();
 const smoke = new Particles(420, SMOKE_TEX);
 const dust = new Particles(260, SMOKE_TEX);
 
@@ -561,6 +606,9 @@ class Rider {
       ring.position.y = 0.08; this.root.add(ring);
     }
     scene.add(this.root, rig.reins);
+    this.casters = [];
+    this.root.traverse(o => { if (o.isMesh && o.castShadow) this.casters.push(o); });
+    this.shadowOn = true;
   }
   dispose() { scene.remove(this.root, this.rig.reins); }
   get dir() { return new THREE.Vector2(Math.sin(this.heading), Math.cos(this.heading)); }
@@ -612,6 +660,11 @@ class Rider {
     this.root.rotation.y = this.heading;
     this.root.rotation.z = lerp(this.root.rotation.z, -(this.turnRate || 0) * 0.08 * amp, 0.1);
     this.root.position.copy(this.pos);
+    // スマホでは影を落とすのはカメラ近くの騎馬だけ
+    if (LOW) {
+      const on = this.isPlayer || this.pos.distanceToSquared(camera.position) < 34 * 34;
+      if (on !== this.shadowOn) { this.shadowOn = on; for (const m of this.casters) m.castShadow = on; }
+    }
     let swing = -1;
     if (this.swingT >= 0) {
       this.swingT += dt;
@@ -1058,13 +1111,16 @@ function updateHUDStatic() {
   document.getElementById('shellTotal').textContent = state.totalShells;
   document.getElementById('playerScore').textContent = player ? player.score : 0;
   const order = GOU.map((g, i) => i).sort((a, b) => state.gouScores[b] - state.gouScores[a]);
-  document.getElementById('gouBoard').innerHTML = '<div class="gbTitle">郷別 奉納数</div>' + order.map(i =>
-    `<div class="gb ${i === state.playerGou ? 'me' : ''}"><span class="sw" style="background:${GOU[i].color}"></span><span class="nm">${GOU[i].name}　</span><b>${state.gouScores[i]}</b></div>`).join('');
+  document.getElementById('gouBoard').innerHTML = `<div class="gbTitle">${tr('board')}</div>` + order.map(i =>
+    `<div class="gb ${i === state.playerGou ? 'me' : ''}"><span class="sw" style="background:${GOU[i].color}"></span><span class="nm">${GOU[i].name} </span><b>${state.gouScores[i]}</b></div>`).join('');
 }
 const markerEls = [];
 const windArrowEl = document.getElementById('windArrow');
 const arrowEl = document.getElementById('arrow'), guideText = document.getElementById('guideText');
-const reachEl = document.getElementById('reach'), carryEl = document.getElementById('carrying');
+const reachEl = document.getElementById('reach');
+// 距離・高さの数字は大きく表示する
+const num = (v) => `<b class="num">${v}</b>`;
+let lastLabel = null;
 const mm = document.getElementById('minimap'), mctx = mm.getContext('2d');
 function updateHUD() {
   const p = player;
@@ -1074,15 +1130,15 @@ function updateHUD() {
     const idx = routeIndexFor(p);
     const wp = PATH[Math.min(PATH.length - 1, idx + (Math.hypot(PATH[idx].x - p.pos.x, PATH[idx].y - p.pos.z) < 6 ? 3 : 0))];
     tx = wp.x; tz = wp.y;
-    label = `本陣へ奉納せよ　${Math.round(Math.hypot(SUMMIT.x - p.pos.x, SUMMIT.z - p.pos.z))}m`;
+    label = tr('gShrine', { d: num(Math.round(Math.hypot(SUMMIT.x - p.pos.x, SUMMIT.z - p.pos.z))) });
   } else {
     const f = nearestFlag(p.pos);
     if (f) {
       tx = f.pos.x; tz = f.pos.z;
       const h = Math.max(0, f.pos.y - heightAt(f.pos.x, f.pos.z));
-      label = `御神旗まで ${Math.round(Math.hypot(tx - p.pos.x, tz - p.pos.z))}m　高さ ${h.toFixed(0)}m`;
+      label = tr('gFlag', { d: num(Math.round(Math.hypot(tx - p.pos.x, tz - p.pos.z))), h: num(h.toFixed(0)) });
     } else if (state.phase === 'battle' && state.shellNo < state.totalShells) {
-      label = `次の花火まで ${Math.max(0, state.nextShell - state.time).toFixed(0)} 秒`;
+      label = tr('gNext', { s: num(Math.max(0, state.nextShell - state.time).toFixed(0)) });
     } else label = '';
   }
   if (tx !== undefined) {
@@ -1099,12 +1155,11 @@ function updateHUD() {
     const w = new THREE.Vector3(state.wind.x, 0, state.wind.y);
     windArrowEl.style.transform = `rotate(${Math.atan2(w.dot(right), w.dot(fwd))}rad)`;
   }
-  guideText.textContent = label;
+  if (label !== lastLabel) { guideText.innerHTML = label; lastLabel = label; }
   // 届く表示
   const canReach = !p.carrying && flags.some(f => (f.state === 'air' || f.state === 'ground') && p.reachOf(f));
   reachEl.classList.toggle('hidden', !canReach);
-  if (isTouch) reachEl.textContent = '届く！　鞭を振れ';
-  carryEl.classList.toggle('hidden', !p.carrying);
+  document.getElementById('carrying').classList.toggle('hidden', !p.carrying);
   document.getElementById('scoreInfo').classList.toggle('carry', !!p.carrying);
   // 画面上の旗マーカー
   const active = flags.filter(f => f.state !== 'done');
@@ -1122,7 +1177,7 @@ function updateHUD() {
     const c = '#' + new THREE.Color(f.color).getHexString();
     const d = Math.round(f.pos.distanceTo(p.pos));
     el.style.color = c;
-    el.innerHTML = f.state === 'held' ? (f.holder === p ? '' : `${GOU[f.holder.gou].name}<br>▼`) : `御神旗 ${d}m<br>▼`;
+    el.innerHTML = f.state === 'held' ? (f.holder === p ? '' : `${GOU[f.holder.gou].name}<br>▼`) : `${tr('marker', { d: num(d) })}<br>▼`;
   });
   drawMinimap();
 }
@@ -1136,7 +1191,7 @@ function drawMinimap() {
   mctx.strokeStyle = '#d8b878'; mctx.lineWidth = 2; mctx.beginPath();
   PATH.forEach((q, i) => i ? mctx.lineTo(sx(q.x), sz(q.y)) : mctx.moveTo(sx(q.x), sz(q.y))); mctx.stroke();
   mctx.fillStyle = '#fff3b0'; mctx.beginPath(); mctx.arc(sx(SUMMIT.x), sz(SUMMIT.z), 4, 0, Math.PI * 2); mctx.fill();
-  mctx.fillStyle = '#fff'; mctx.font = '10px sans-serif'; mctx.fillText('本陣', sx(SUMMIT.x) + 6, sz(SUMMIT.z) + 3);
+  mctx.fillStyle = '#fff'; mctx.font = '10px sans-serif'; mctx.fillText(tr('camp'), sx(SUMMIT.x) + 6, sz(SUMMIT.z) + 3);
   for (const r of riders) {
     if (r === player) continue;
     mctx.fillStyle = GOU[r.gou].color; mctx.fillRect(sx(r.pos.x) - 1.5, sz(r.pos.z) - 1.5, 3, 3);
@@ -1184,20 +1239,29 @@ function startGame() {
   Sound.cheer(0.9, 4.5, tEnd + 0.2);
   log('総大将の命により、雲雀ヶ原にて神旗争奪戦を執り行う。', '#ffe');
 }
+// 結果画面（言語を切り替えても描き直せるよう分けておく）
+function gameName() { return lang() === 'ja' || lang() === 'zh-TW' ? `${tr('title')}「${tr('subtitle')}」` : `${tr('title')} – ${tr('subtitle')}`; }
+function renderResult() {
+  if (!state.result) return;
+  const { s, order } = state.result;
+  const title = tr('titles')[s >= 4 ? 0 : s >= 2 ? 1 : s === 1 ? 2 : 3];
+  document.getElementById('resultTitle').textContent = tr('resYou', { n: s, title });
+  const rank = tr('rank', { r: rankOf(state.playerGou) });
+  state.shareText = tr('shareText', { game: gameName(), n: s, title, gou: GOU[state.playerGou].name, rank, s: state.gouScores[state.playerGou] });
+  const top = riders.slice().sort((a, b) => b.score - a.score).slice(0, 3).filter(r => r.score > 0);
+  const who = (r) => r.isPlayer ? `${GOU[r.gou].name} · ${tr('you')}` : lang() === 'ja' ? `${GOU[r.gou].name}・${r.name}` : GOU[r.gou].name;
+  document.getElementById('resultBody').innerHTML =
+    '<table>' + order.map((i) => `<tr class="${i === state.playerGou ? 'me' : ''}"><td>${tr('rank', { r: rankOf(i) })}</td><td><span style="color:${GOU[i].color}">■</span> ${GOU[i].name}</td><td>${tr('flagsN', { n: state.gouScores[i] })}</td></tr>`).join('') + '</table>' +
+    (top.length ? `<div style="font-size:14px;color:#d9b46c">${tr('top')}: ` + top.map(r => `${who(r)} (${r.score})`).join(' / ') + '</div>' : '');
+}
 // 同点は同じ順位にする
 function rankOf(i) { return 1 + state.gouScores.filter(v => v > state.gouScores[i]).length; }
 function finishGame() {
   state.phase = 'result';
   const order = GOU.map((g, i) => i).sort((a, b) => state.gouScores[b] - state.gouScores[a]);
   const s = player.score;
-  const title = s >= 4 ? '一騎当千の猛将' : s >= 2 ? '誉れ高き騎馬武者' : s === 1 ? '御神旗奉納の栄誉' : '次こそは御神旗を';
-  document.getElementById('resultTitle').textContent = `あなたの奉納数　${s} 旗　―　${title}`;
-  const rank = rankOf(state.playerGou);
-  state.shareText = `相馬野馬追「神旗争奪戦」で御神旗を${s}旗奉納！【${title}】\n${GOU[state.playerGou].name}は${rank}位（${state.gouScores[state.playerGou]}旗）`;
-  const top = riders.slice().sort((a, b) => b.score - a.score).slice(0, 3).filter(r => r.score > 0);
-  document.getElementById('resultBody').innerHTML =
-    '<table>' + order.map((i, k) => `<tr class="${i === state.playerGou ? 'me' : ''}"><td>${rankOf(i)}位</td><td><span style="color:${GOU[i].color}">■</span> ${GOU[i].name}</td><td>${state.gouScores[i]} 旗</td></tr>`).join('') + '</table>' +
-    (top.length ? '<div style="font-size:14px;color:#d9b46c">最多奉納　' + top.map(r => `${GOU[r.gou].name}・${r.name}（${r.score}）`).join('　') + '</div>' : '');
+  state.result = { s, order };
+  renderResult();
   document.getElementById('result').classList.remove('hidden');
   document.getElementById('touch').classList.add('hidden');
   Sound.conchCall(0, [3.0, 1.0, 3.6], 0.55); Sound.cheer(1.0, 6, 0.5);
@@ -1265,7 +1329,7 @@ function update(dt, t) {
   const gs = document.getElementById('gouSelect');
   GOU.forEach((g, i) => {
     const b = document.createElement('button');
-    b.innerHTML = `<span style="color:${g.color}">■</span> ${g.name}`;
+    b.innerHTML = `<span style="color:${g.color}">■</span> <span class="gn"></span>`;
     if (i === 0) b.classList.add('sel');
     b.onclick = () => { [...gs.children].forEach(c => c.classList.remove('sel')); b.classList.add('sel'); state.playerGou = i; };
     gs.appendChild(b);
@@ -1276,17 +1340,19 @@ function update(dt, t) {
   sb.onclick = startGame;
   // 効果音を出陣前に読み込む
   sb.disabled = true;
-  Sound.preload((p) => { sb.textContent = `音を読み込み中 ${Math.round(p * 100)}%`; })
-    .then(() => { sb.disabled = false; sb.textContent = '出陣'; });
+  Sound.preload((p) => { state.loadP = p; sb.textContent = tr('loading', { p: Math.round(p * 100) }); })
+    .then(() => { sb.disabled = false; sb.textContent = tr('start'); });
+  langSelect(document.getElementById('langSel'), applyLang);
+  applyLang();
   // 成績のシェア：スマホは端末の共有メニュー、使えなければ X の投稿画面
   document.getElementById('shareBtn').onclick = async () => {
     const url = location.origin + location.pathname.replace(/index\.html$/, '');
-    const text = state.shareText || '相馬野馬追「神旗争奪戦」';
+    const text = state.shareText || gameName();
     if (navigator.share) {
-      try { await navigator.share({ title: '相馬野馬追 ― 神旗争奪戦', text, url }); return; }
+      try { await navigator.share({ title: document.title, text, url }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
-    const x = `https://x.com/intent/post?text=${encodeURIComponent(text + '\n#相馬野馬追 #神旗争奪戦')}&url=${encodeURIComponent(url)}`;
+    const x = `https://x.com/intent/post?text=${encodeURIComponent(text + '\n' + tr('tags'))}&url=${encodeURIComponent(url)}`;
     window.open(x, '_blank', 'noopener');
   };
   document.getElementById('againBtn').onclick = () => {
@@ -1297,9 +1363,37 @@ function update(dt, t) {
   };
 }
 
+// 言語の切り替え：画面の文言をすべて差し替える
+function applyLang() {
+  const $ = (id) => document.getElementById(id);
+  document.title = `${tr('title')} ― ${tr('subtitle')}`;
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = tr(e.dataset.i18n); });
+  $('subTitle').textContent = `― ${tr('subtitle')} ―`;
+  [...$('shellSelect').children].forEach(b => { b.textContent = tr('shellsN', { n: b.dataset.n }); });
+  [...$('gouSelect').querySelectorAll('.gn')].forEach((e, i) => { e.textContent = GOU[i].name; });
+  const sb = $('startBtn');
+  sb.textContent = sb.disabled ? tr('loading', { p: Math.round((state.loadP || 0) * 100) }) : tr('start');
+  // スマホの上部表示は幅が狭いので、日中韓以外は記号で短く
+  const compact = isTouch && !['ja', 'zh-TW', 'ko'].includes(lang());
+  const sa = `<b id="shellNo">${state.shellNo || 0}</b>`, sbn = `<span id="shellTotal">${state.totalShells}</span>`;
+  $('roundInfo').innerHTML = compact ? `🎆 ${sa} / ${sbn}` : tr('hudShells', { a: sa, b: sbn });
+  const carrying = player && player.carrying;
+  const pn = `<b id="playerScore">${player ? player.score : 0}</b>`;
+  $('scoreInfo').innerHTML = (compact ? `🚩 ${pn}` : tr('hudOffered', { n: pn })) +
+    `<span id="carrying" class="${carrying ? '' : 'hidden'}">${tr('carrying')}</span>`;
+  $('windInfo').title = tr('wind');
+  $('reach').textContent = tr('reach') + (isTouch ? '' : ' [Space]');
+  $('btnWhip').textContent = tr('whip'); $('btnDash').textContent = tr('dash'); $('btnLook').textContent = tr('look');
+  // 長い言葉のボタンは文字を小さく
+  for (const id of ['btnWhip', 'btnDash', 'btnLook']) $(id).classList.toggle('long', $(id).textContent.length > 3);
+  lastLabel = null;
+  if (player) updateHUDStatic();
+  renderResult();
+}
+
 // タイトル背景用に武者を走らせておく
 const demo = [];
-for (let i = 0; i < 24; i++) {
+for (let i = 0; i < (LOW ? 12 : 24); i++) {
   const r = new Rider(i % 5); const a = rand(0, Math.PI * 2);
   r.pos.set(Math.cos(a) * rand(10, 60), 0, Math.sin(a) * rand(10, 45)); r.heading = rand(0, 6.28); demo.push(r);
 }
@@ -1309,10 +1403,25 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
+// 描画が重いときは解像度を自動で下げ、余裕があれば戻す
+let frameAvg = 1 / 60, adaptT = 0;
+function adaptResolution(rawDt) {
+  if (rawDt <= 0 || rawDt > 0.5 || document.hidden) return;
+  frameAvg += (rawDt - frameAvg) * 0.05;
+  adaptT += rawDt;
+  if (adaptT < 1.5) return;
+  let pr = pixelRatio;
+  if (frameAvg > 1 / 40) pr = Math.max(PR_MIN, pixelRatio - 0.15);
+  else if (frameAvg < 1 / 56) pr = Math.min(PR_MAX, pixelRatio + 0.1);
+  if (Math.abs(pr - pixelRatio) > 0.01) { pixelRatio = pr; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); adaptT = 0; }
+  else adaptT = 1.0;
+}
 let last = performance.now(), demoFlagT = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const rawDt = (now - last) / 1000;
+  const dt = Math.min(0.05, rawDt); last = now;
+  adaptResolution(rawDt);
   const t = now / 1000;
   windUniform.value = t;
   if (window.__camOverride) { // デバッグ用の固定カメラ

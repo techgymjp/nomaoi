@@ -1,16 +1,17 @@
-// 遊び方ページ：選ばれた言語で本文を組み立てる
+// 遊び方：選ばれた言語で本文を組み立てる。
+// howto.html（Web 版の単独ページ）と、ゲーム画面の中の「遊び方」画面の両方で使う
 import { t, langSelect } from './i18n.js';
 
 const li = (arr) => arr.map(x => `<li>${x}</li>`).join('');
 const K = (...k) => k.map(x => `<kbd>${x}</kbd>`).join('');
 
-function render() {
+// el に本文を描く。onLang は言語を切り替えたあとに呼ぶ処理
+export function renderHowto(el, { onLang } = {}) {
   const start = t('start');
   const pc = t('hPc');
   const keys = [`${K('↑')} / ${K('W')}`, `${K('↓')} / ${K('S')}`, `${K('←', '→')} / ${K('A', 'D')}`, K('Shift'), K('Space'), K('F'), t('hWheel'), K('M')];
-  document.title = `${t('hTitle')} ― ${t('title')} ${t('subtitle')}`;
-  document.getElementById('doc').innerHTML = `
-  <div class="langRow"><select id="langSel" class="langSel" aria-label="${t('lblLang')}"></select></div>
+  el.innerHTML = `
+  <div class="langRow"><select class="langSel" aria-label="${t('lblLang')}"></select></div>
   <h1>${t('hTitle')}</h1>
   <div class="subtitle">${t('title')} ― ${t('subtitle')} ―</div>
   <section><h2>${t('hAboutT')}</h2><p>${t('hAbout')}</p></section>
@@ -26,8 +27,17 @@ function render() {
   </table></section>
   <section><h2>${t('hScreenT')}</h2><ul>${li(t('hScreen'))}</ul></section>
   <section><h2>${t('hTipsT')}</h2><ul>${li(t('hTips'))}</ul></section>
-  <section><h2>${t('hSoundT')}</h2><p>${t('hSound', { start })}</p><p class="note">${t('hNote')}</p></section>
-  <div class="back"><a href="./">${start}</a></div>`;
-  langSelect(document.getElementById('langSel'), render);
+  <section><h2>${t('hSoundT')}</h2><p>${t('hSound', { start })}</p><p class="note">${t('hNote')}</p></section>`;
+  langSelect(el.querySelector('.langSel'), () => { renderHowto(el, { onLang }); if (onLang) onLang(); });
 }
-render();
+
+// 単独ページ（howto.html）
+const doc = document.getElementById('doc');
+if (doc) {
+  const draw = () => {
+    document.title = `${t('hTitle')} ― ${t('title')} ${t('subtitle')}`;
+    document.getElementById('docBack').textContent = t('start');
+  };
+  renderHowto(doc, { onLang: draw });
+  draw();
+}

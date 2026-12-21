@@ -1,5 +1,5 @@
 export default {
-  title: "Soma Nomaoi", subtitle: "La bataille des bannières sacrées",
+  title: "Fête des samouraïs à cheval", subtitle: "Soma Nomaoi · La bataille des bannières sacrées",
   lblGou: "Votre district", lblShells: "Feux d’artifice", shellsN: "{n} tirs", lblSound: "Son", on: "Oui", off: "Non",
   lblLang: "Langue", start: "En selle !", loading: "Chargement des sons {p} %", howto: "Comment jouer",
   hudShells: "Feux {a} / {b}", hudOffered: "Offrandes {n}", carrying: " · Bannière en main !",
@@ -46,4 +46,6 @@ export default {
   hSoundT: "Le son",
   hSound: "On entend des conques, les feux d’artifice, la foule et le galop des chevaux (le son démarre en appuyant sur « {start} » ; activez-le ou non sur l’écran titre). Plus une bannière descend, plus la foule s’agite, et la capture ou l’offrande déclenchent ovations et conques.",
   hNote: "Tous les sons sont synthétisés dans le navigateur. Les couleurs des districts, les noms des guerriers et les couleurs des bannières sont des choix du jeu et peuvent différer de la vraie fête.",
+
+  pause: "Pause", resume: "Reprendre", toTitle: "Écran titre", back: "Retour", privacy: "Politique de confidentialité", adSettings: "Paramètres des annonces", rewardAsk: "▶ Regardez une pub et la bannière perdue s’envole à nouveau ! (reste {n})", retryN: "Reprises : {n}",
 };

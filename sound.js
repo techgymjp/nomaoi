@@ -291,6 +291,9 @@ export const Sound = {
       this.amb.push(g);
     }
   },
+  // 広告の表示中・アプリが裏に回ったときに音を止める
+  suspend() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); },
+  resume() { if (this.ctx && !document.hidden) this.ctx.resume(); },
   toggle() {
     this.muted = !this.muted;
     if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : this.vol, this.ctx.currentTime, 0.05);

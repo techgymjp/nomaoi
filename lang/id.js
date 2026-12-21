@@ -1,5 +1,5 @@
 export default {
-  title: "Soma Nomaoi", subtitle: "Perebutan Bendera Suci",
+  title: "Festival Samurai Berkuda", subtitle: "Soma Nomaoi · Perebutan Bendera Suci",
   lblGou: "Distrikmu", lblShells: "Kembang api", shellsN: "{n} tembakan", lblSound: "Suara", on: "Nyala", off: "Mati",
   lblLang: "Bahasa", start: "Berangkat!", loading: "Memuat suara {p}%", howto: "Cara bermain",
   hudShells: "Kembang api {a} / {b}", hudOffered: "Persembahan {n}", carrying: " · Membawa bendera!",
@@ -46,4 +46,6 @@ export default {
   hSoundT: "Suara",
   hSound: "Terdengar terompet kerang, ledakan kembang api, sorak penonton dan derap kuda (suara mulai saat kamu menekan “{start}”; nyalakan atau matikan di layar judul). Makin rendah bendera, makin riuh penonton, dan saat menangkap atau mempersembahkan bendera terdengar sorak besar dan terompet kerang.",
   hNote: "Semua suara disintesis di peramban. Warna distrik, nama prajurit, warna bendera dan lainnya adalah pengaturan permainan dan bisa berbeda dari festival aslinya.",
+
+  pause: "Jeda", resume: "Lanjut", toTitle: "Layar judul", back: "Kembali", privacy: "Kebijakan privasi", adSettings: "Pengaturan iklan", rewardAsk: "▶ Tonton iklan agar bendera yang lepas terbang lagi! (sisa {n})", retryN: "Ulang: {n}",
 };

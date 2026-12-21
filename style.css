@@ -160,3 +160,43 @@ html:not([lang="ja"]) #startBtn, html:not([lang="ja"]) #againBtn, html:not([lang
 html:not([lang="ja"]) .doc th { white-space: normal; }
 html:not([lang="ja"]) .doc h1, html:not([lang="ja"]) .doc .subtitle { letter-spacing: .03em; }
 html:not([lang="ja"]):not([lang="zh-TW"]) :is(.doc h1, .doc h2, .doc .subtitle, .card h1, .card h2, .howLink, #startBtn, #againBtn, #shareBtn) { letter-spacing: 0; }
+
+/* ポーズ・ゲーム内の遊び方・広告 */
+#pauseBtn { pointer-events: auto; color: #fff; font-weight: bold; font-family: inherit; cursor: pointer; letter-spacing: -1px; }
+#resumeBtn { margin-top: 10px; font-size: 24px; padding: 10px 40px; cursor: pointer; background: linear-gradient(#c3361a, #7d1a08);
+  color: #fff; border: 2px solid #ffd27a; border-radius: 6px; font-family: inherit; }
+#howtoScreen { display: block; overflow-y: auto; touch-action: pan-y; padding: 0; -webkit-user-select: text; user-select: text;
+  background: radial-gradient(ellipse at top, #3a1a0aee, #0d0603f4 70%); }
+#howtoScreen.hidden { display: none !important; }
+#howtoScreen main { padding-bottom: calc(40px + var(--banner-h, 0px)); }
+#howtoStart { font-size: 22px; padding: 8px 44px; color: #fff; cursor: pointer; background: linear-gradient(#c3361a, #7d1a08);
+  border: 2px solid #ffd27a; border-radius: 6px; font-family: inherit; }
+#title, #result, #pauseScreen { padding-bottom: calc(12px + var(--banner-h, 0px)); }
+.legal { margin: 12px 0 0; font-size: 12px; color: #b8a888; }
+.legal a { color: #d9b46c; }
+#buildInfo:not(:empty) { margin-right: 8px; }
+#rewardOffer { position: absolute; left: 50%; bottom: 40%; transform: translateX(-50%); pointer-events: auto; max-width: 88vw;
+  font-size: 17px; font-weight: bold; color: #fff; padding: 12px 18px; border-radius: 10px; border: 2px solid #ffe07a;
+  background: linear-gradient(#2b4f7a, #142a45); box-shadow: 0 0 18px #000; font-family: inherit; cursor: pointer;
+  animation: blink 0.6s infinite alternate; }
+
+/* 画面より高いカードは上から表示する（中央寄せだと上が切れて戻せない） */
+.screen { align-items: flex-start; }
+.screen > .card { margin: auto; }
+/* 高さの低い画面（スマホの横向きなど）ではカードを詰める */
+@media (max-height: 520px) {
+  .card { padding: 10px 18px; }
+  .card h1 { font-size: 34px; }
+  .card h2 { font-size: 18px; margin-bottom: 4px; }
+  .row { margin: 6px 0; }
+  .label { margin-bottom: 3px; }
+  .choices button, .langSel { padding: 4px 10px; font-size: 14px; }
+  #startBtn, #againBtn, #shareBtn, #resumeBtn { font-size: 18px; padding: 6px 26px; margin-top: 6px; }
+  .rank { font-size: 20px; margin: 4px 0 8px; }
+  #resultBody table { font-size: 14px; }
+  #resultBody td { padding: 2px 10px; }
+  .howLink { margin-top: 8px; }
+  .legal { margin-top: 6px; }
+}
+/* 「届く！」は操作ボタンより上に出す */
+body.touch #reach { bottom: max(34%, 250px); }

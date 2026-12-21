@@ -1,5 +1,5 @@
 export default {
-  title: "Soma Nomaoi", subtitle: "Kutsal Sancak Mücadelesi",
+  title: "Atlı Samuray Festivali", subtitle: "Soma Nomaoi · Kutsal Sancak Mücadelesi",
   lblGou: "Bölgen", lblShells: "Havai fişek", shellsN: "{n} atış", lblSound: "Ses", on: "Açık", off: "Kapalı",
   lblLang: "Dil", start: "Savaşa!", loading: "Sesler yükleniyor %{p}", howto: "Nasıl oynanır",
   hudShells: "Havai fişek {a} / {b}", hudOffered: "Sunulan {n}", carrying: " · Sancak sende!",
@@ -46,4 +46,6 @@ export default {
   hSoundT: "Ses",
   hSound: "Deniz kabuğu boruları, havai fişek patlamaları, seyirci tezahüratı ve nal sesleri duyulur (ses “{start}” düğmesine basınca başlar; başlık ekranında açıp kapatabilirsin). Sancak alçaldıkça kalabalık coşar; sancağı kapınca ve sununca büyük alkış ve boru sesi yükselir.",
   hNote: "Tüm sesler tarayıcıda sentezlenir. Bölge renkleri, savaşçı adları, sancak renkleri vb. oyun ayarlarıdır ve gerçek festivalden farklı olabilir.",
+
+  pause: "Duraklatıldı", resume: "Devam", toTitle: "Başlık ekranı", back: "Geri", privacy: "Gizlilik politikası", adSettings: "Reklam ayarları", rewardAsk: "▶ Reklam izle, kaçırdığın sancak yeniden havalansın! ({n} hak)", retryN: "Tekrar: {n}",
 };

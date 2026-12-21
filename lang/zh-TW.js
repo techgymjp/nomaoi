@@ -1,5 +1,5 @@
 export default {
-  title: "相馬野馬追", subtitle: "神旗爭奪戰",
+  title: "武士騎馬祭", subtitle: "相馬野馬追・神旗爭奪戰",
   gou: ["宇多鄉", "北鄉", "中之鄉", "小高鄉", "標葉鄉"],
   lblGou: "所屬的鄉", lblShells: "煙火", shellsN: "{n}發", lblSound: "聲音", on: "開", off: "關",
   lblLang: "語言", start: "出陣", loading: "載入音效中 {p}%", howto: "玩法說明",
@@ -48,4 +48,6 @@ export default {
   hSoundT: "關於聲音",
   hSound: "會聽到法螺號角、煙火炸裂聲、觀眾的歡呼與騷動，以及馬蹄聲（按下「{start}」後開始發聲，聲音開關在標題畫面選擇）。神旗降得越低觀眾越騷動，奪旗與奉納的瞬間會響起盛大的歡呼與法螺號角。",
   hNote: "所有聲音皆在瀏覽器內合成。各鄉顏色、武者姓名、神旗顏色等為遊戲設定，可能與實際祭典不同。",
+
+  pause: "暫停", resume: "繼續", toTitle: "回到標題", back: "返回", privacy: "隱私權政策", adSettings: "廣告設定", rewardAsk: "▶ 觀看廣告，讓錯失的神旗再次飛起！（剩餘{n}次）", retryN: "重來 {n} 次",
 };

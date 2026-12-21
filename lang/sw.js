@@ -1,5 +1,5 @@
 export default {
-  title: "Soma Nomaoi", subtitle: "Kinyang’anyiro cha Bendera Takatifu",
+  title: "Tamasha la Samurai na Farasi", subtitle: "Soma Nomaoi · Kinyang’anyiro cha Bendera Takatifu",
   lblGou: "Wilaya yako", lblShells: "Fataki", shellsN: "Fataki {n}", lblSound: "Sauti", on: "Washa", off: "Zima",
   lblLang: "Lugha", start: "Twende vitani!", loading: "Inapakia sauti {p}%", howto: "Jinsi ya kucheza",
   hudShells: "Fataki {a} / {b}", hudOffered: "Zilizotolewa {n}", carrying: " · Una bendera!",
@@ -46,4 +46,6 @@ export default {
   hSoundT: "Sauti",
   hSound: "Utasikia makombe, milipuko ya fataki, shangwe za watazamaji na mdundo wa kwato (sauti huanza ukibonyeza “{start}”; washa au zima kwenye skrini ya mwanzo). Kadiri bendera inavyoshuka, ndivyo umati unavyosisimka, na unaponyakua au kutoa bendera, shangwe kubwa na kombe husikika.",
   hNote: "Sauti zote zinatengenezwa ndani ya kivinjari. Rangi za wilaya, majina ya mashujaa, rangi za bendera na mengineyo ni mipangilio ya mchezo na huenda zikatofautiana na tamasha halisi.",
+
+  pause: "Imesitishwa", resume: "Endelea", toTitle: "Skrini ya mwanzo", back: "Rudi", privacy: "Sera ya faragha", adSettings: "Mipangilio ya matangazo", rewardAsk: "▶ Tazama tangazo, bendera uliyoikosa ipeperuke tena! (zimebaki {n})", retryN: "Marudio: {n}",
 };

@@ -6,6 +6,8 @@
 <title>相馬野馬追 ― 神旗争奪戦</title>
 <meta name="description" content="雲雀ヶ原祭場地で繰り広げられる相馬野馬追「神旗争奪戦」を3Dで再現したブラウザゲーム。 A 3D browser game recreating the Battle for the Sacred Flags at Soma Nomaoi, available in 20 languages.">
 <link rel="stylesheet" href="style.css">
+<script src="ads-config.js"></script>
+<script src="build-info.js"></script>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js" } }
 </script>
@@ -19,6 +21,7 @@
     <div class="panel" id="roundInfo"><b id="shellNo">0</b> / <span id="shellTotal">10</span></div>
     <div class="panel" id="scoreInfo"><b id="playerScore">0</b><span id="carrying" class="hidden"></span></div>
     <div class="panel" id="windInfo"><span id="windArrow">↑</span><span id="windText">-</span></div>
+    <button class="panel" id="pauseBtn" aria-label="pause">II</button>
   </div>
   <div id="guide">
     <div id="arrow">▲</div>
@@ -28,6 +31,7 @@
   <div id="log"></div>
   <div id="banner" class="hidden"></div>
   <div id="reach" class="hidden"></div>
+  <button id="rewardOffer" class="hidden"></button>
   <canvas id="minimap" width="200" height="190"></canvas>
   <div id="gouBoard" class="panel"></div>
 </div>
@@ -69,6 +73,11 @@
     </div>
     <button id="startBtn" disabled>…</button>
     <div><a class="howLink" href="howto.html" data-i18n="howto"></a></div>
+    <p class="legal">
+      <span id="buildInfo"></span>
+      <a id="privacyLink" href="https://techgym.jp/privacy-policy/" target="_blank" rel="noopener" data-i18n="privacy"></a>
+      <span id="adPrivacy" class="hidden">｜<a href="#" id="adPrivacyLink" data-i18n="adSettings"></a></span>
+    </p>
   </div>
 </div>
 
@@ -80,8 +89,28 @@
     <div id="resultBody"></div>
     <button id="shareBtn" data-i18n="share"></button>
     <button id="againBtn" data-i18n="again"></button>
-    <div><a class="howLink" href="howto.html" data-i18n="howto"></a></div>
+    <div><a class="howLink toTitle" href="#" data-i18n="toTitle"></a></div>
   </div>
+</div>
+
+<!-- Pause -->
+<div id="pauseScreen" class="screen hidden">
+  <div class="card">
+    <h2 data-i18n="pause"></h2>
+    <button id="resumeBtn" data-i18n="resume"></button>
+    <div><a class="howLink toTitle" href="#" data-i18n="toTitle"></a></div>
+  </div>
+</div>
+
+<!-- How to play（ゲーム画面の中で開く。ページを移ると音の読み込みからやり直しになるため） -->
+<div id="howtoScreen" class="screen doc hidden">
+  <main>
+    <div id="howtoDoc"></div>
+    <div class="back">
+      <button id="howtoStart" data-i18n="start"></button>
+      <div><a class="howLink toTitle" href="#" data-i18n="back"></a></div>
+    </div>
+  </main>
 </div>
 
 <script type="module" src="main.js"></script>

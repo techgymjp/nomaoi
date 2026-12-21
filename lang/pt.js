@@ -1,5 +1,5 @@
 export default {
-  title: "Soma Nomaoi", subtitle: "A batalha pelas bandeiras sagradas",
+  title: "Festival samurai a cavalo", subtitle: "Soma Nomaoi · A batalha pelas bandeiras sagradas",
   lblGou: "Seu distrito", lblShells: "Fogos de artifício", shellsN: "{n} disparos", lblSound: "Som", on: "Sim", off: "Não",
   lblLang: "Idioma", start: "Cavalgar!", loading: "Carregando sons {p}%", howto: "Como jogar",
   hudShells: "Fogos {a} / {b}", hudOffered: "Oferendas {n}", carrying: " · Com uma bandeira!",
@@ -46,4 +46,6 @@ export default {
   hSoundT: "Som",
   hSound: "Você ouve conchas, explosões de fogos, a torcida e o galope dos cavalos (o som começa ao tocar em “{start}”; ligue ou desligue na tela inicial). Quanto mais baixa a bandeira, mais a plateia se agita, e ao apanhá-la ou oferecê-la ecoam vivas e a concha.",
   hNote: "Todos os sons são sintetizados no navegador. As cores dos distritos, os nomes dos guerreiros e as cores das bandeiras são ajustes do jogo e podem diferir do festival real.",
+
+  pause: "Pausa", resume: "Continuar", toTitle: "Tela inicial", back: "Voltar", privacy: "Política de privacidade", adSettings: "Configurações de anúncios", rewardAsk: "▶ Veja um anúncio e a bandeira perdida voa de novo! (restam {n})", retryN: "Tentativas extras: {n}",
 };

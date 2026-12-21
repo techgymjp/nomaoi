@@ -1,5 +1,5 @@
 export default {
-  title: "Soma Nomaoi", subtitle: "La battaglia per le bandiere sacre",
+  title: "Festa dei samurai a cavallo", subtitle: "Soma Nomaoi · La battaglia per le bandiere sacre",
   lblGou: "Il tuo distretto", lblShells: "Fuochi d’artificio", shellsN: "{n} lanci", lblSound: "Audio", on: "Sì", off: "No",
   lblLang: "Lingua", start: "In sella!", loading: "Caricamento suoni {p}%", howto: "Come si gioca",
   hudShells: "Fuochi {a} / {b}", hudOffered: "Offerte {n}", carrying: " · Hai una bandiera!",
@@ -46,4 +46,6 @@ export default {
   hSoundT: "Audio",
   hSound: "Si sentono conchiglie, fuochi d’artificio, il pubblico e gli zoccoli dei cavalli (l’audio parte premendo “{start}”; si attiva o disattiva nella schermata iniziale). Più una bandiera scende, più la folla si agita, e quando la afferri o la offri esplodono applausi e conchiglie.",
   hNote: "Tutti i suoni sono sintetizzati nel browser. Colori dei distretti, nomi dei guerrieri e colori delle bandiere sono impostazioni di gioco e possono differire dalla festa reale.",
+
+  pause: "Pausa", resume: "Riprendi", toTitle: "Schermata iniziale", back: "Indietro", privacy: "Informativa sulla privacy", adSettings: "Impostazioni annunci", rewardAsk: "▶ Guarda un annuncio e la bandiera persa torna a volare! (ne restano {n})", retryN: "Ripetizioni: {n}",
 };

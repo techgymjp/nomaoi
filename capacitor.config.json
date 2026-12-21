@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.nomaoi",
+  "appName": "相馬野馬追",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#120a05"
+  }
+}

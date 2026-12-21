@@ -5,6 +5,13 @@ import { Sound } from './sound.js';
 import { buildHorseRider, animateRig } from './rider.js';
 import { buildForest, buildMountains, groundDetailTexture, windUniform } from './nature.js';
 import { t as tr, lang, langSelect } from './i18n.js';
+import { Ads } from './ads.js';
+import { renderHowto } from './howto.js';
+
+// Android アプリ（Capacitor）で動いているか
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const plugin = (name) => (NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null);
+const REWARD_MAX = 3;   // リワード広告で御神旗を舞い上げ直せる回数（1 ゲーム）
 
 // スマホなど非力な端末では描画を軽くする（?low / ?high で強制）
 const QS = new URLSearchParams(location.search);
@@ -341,6 +348,7 @@ function lam(color, opts = {}) {
 }
 
 // 観客（土手の上）・テント・木々
+const TREES = [];
 {
   const pos = [];
   for (let tries = 0; pos.length < (LOW ? 1700 : 3600) && tries < 20000; tries++) {
@@ -435,6 +443,7 @@ function lam(color, opts = {}) {
     const k = Math.random();
     put(x, z, k < 0.4 ? 'cedar' : k < 0.75 ? 'pine' : 'broad', rand(0.8, 1.25));
   }
+  for (const t of trees) if (t.shadow) TREES.push(t); // カメラが木の中に入らないよう位置を覚えておく
   buildForest(scene, trees.filter(t => t.shadow), !LOW);
   buildForest(scene, trees.filter(t => !t.shadow), false);
 }
@@ -735,6 +744,8 @@ class ShinkiFlag {
       log(`${who}、${this.color === FLAG_COLORS[0] ? '黄' : '青'}の御神旗を獲得！`, GOU[rider.gou].color);
       const near = clamp(1 - rider.pos.distanceTo(camera.position) / 160, 0, 1);
       Sound.cheer(0.45 + near * 0.35, 3);
+      // 目の前で奪われた御神旗は、リワード広告を見ればもう一度舞い上げられる
+      if (player && !player.carrying && rider.pos.distanceTo(player.pos) < 14) scheduleRewardOffer(this, rider);
     }
   }
   update(dt, wind) {
@@ -781,6 +792,13 @@ class ShinkiFlag {
     }
     a.needsUpdate = true;
     this.geo.computeVertexNormals();
+  }
+  // 持ち手の手から離れ、指定の位置から再び舞い上がる
+  release(pos) {
+    const h = this.holder;
+    if (h) { h.carrying = null; h.route = -1; h.target = null; }
+    this.holder = null; this.state = 'air'; this.marker.visible = true;
+    this.pos.copy(pos); this.vel.set(rand(-1, 1), 6, rand(-1, 1));
   }
   remove() {
     scene.remove(this.group); scene.remove(this.marker);
@@ -855,6 +873,7 @@ function resetGame() {
   for (const s of shells) scene.remove(s.mesh); shells.length = 0;
   state.gouScores = [0, 0, 0, 0, 0];
   state.shellNo = 0; state.time = 0; state.endTimer = 0; state.quiet = 0;
+  state.retries = 0; state.paused = false; state.offer = null; hideRewardOffer();
   player = new Rider(state.playerGou, true);
   player.pos.set(0, 0, 55); player.heading = Math.PI;
   riders.push(player);
@@ -987,7 +1006,7 @@ const keys = {};
 const touch = { active: false, x: 0, y: 0, dash: false, id: null };
 addEventListener('keydown', (e) => {
   keys[e.code] = true;
-  if (state.phase !== 'title' && state.phase !== 'result') {
+  if (state.phase !== 'title' && state.phase !== 'result' && !state.paused) {
     if (e.code === 'Space') { e.preventDefault(); if (player && !e.repeat) player.swing(); }
     if (e.code === 'KeyF') state.lookUp = !state.lookUp;
     if (e.code === 'KeyM') setMuteUI(Sound.toggle());
@@ -1073,12 +1092,42 @@ function updateCamera(dt) {
   const want = new THREE.Vector3(p.pos.x - fx * camDist, p.pos.y + height, p.pos.z - fz * camDist);
   const gh = heightAt(want.x, want.z) + 1.5;
   if (want.y < gh) want.y = gh;
-  camPos.lerp(want, 1 - Math.exp(-dt * 4));
+  // 武者とカメラの間に木の枝葉があれば、カメラを木の手前まで寄せる（坂道で画面が真っ暗にならないように）
+  const head = new THREE.Vector3(p.pos.x, p.pos.y + 2.6, p.pos.z);
+  const f = camBlock(head, want), len = head.distanceTo(want);
+  let rate = 4;
+  if (f < 1) {
+    want.sub(head).multiplyScalar(Math.max(f, Math.min(1, 3.2 / len))).add(head);
+    want.y = Math.max(want.y, heightAt(want.x, want.z) + 1.5);
+    rate = 12; // 木の中を通り抜けないよう素早く寄せる
+  }
+  // 今のカメラ位置自体が枝葉の中なら、すぐ外へ出す
+  if (camBlock(head, camPos) < 1) camPos.lerp(want, 0.5);
+  camPos.lerp(want, 1 - Math.exp(-dt * rate));
   camLook.lerp(look, 1 - Math.exp(-dt * 6));
   camera.position.copy(camPos);
   camera.lookAt(camLook);
   sun.position.set(p.pos.x + 60, p.pos.y + 120, p.pos.z + 45);
   sun.target.position.copy(p.pos);
+}
+// from から to への線分が木の枝葉に入る最初の位置（0〜1。入らなければ 1）
+function camBlock(from, to) {
+  const dx = to.x - from.x, dz = to.z - from.z, L2 = dx * dx + dz * dz;
+  if (L2 < 1e-4) return 1;
+  let best = 1;
+  for (const t of TREES) {
+    const ex = t.x - from.x, ez = t.z - from.z;
+    if (Math.abs(ex) > 45 || Math.abs(ez) > 45) continue;
+    const r = 4.6 * t.s;                   // 枝葉の広がり（少し余裕を持たせる）
+    let u = (ex * dx + ez * dz) / L2;
+    u = Math.min(1, Math.max(0, u));
+    const px = from.x + dx * u - t.x, pz = from.z + dz * u - t.z, d2 = px * px + pz * pz;
+    if (d2 > r * r) continue;
+    const y = from.y + (to.y - from.y) * u;
+    if (y > t.y + 21 * t.s || y < t.y + 1.5) continue; // 梢より上・幹の根元は見通せる
+    best = Math.min(best, Math.max(0, u - Math.sqrt(r * r - d2) / Math.sqrt(L2)));
+  }
+  return best;
 }
 // タイトル画面の周回カメラ
 function updateTitleCamera(t) {
@@ -1225,6 +1274,8 @@ function setMuteUI(m) {
 
 function startGame() {
   Sound.init();
+  Ads.setBanner(false);
+  for (const id of ['title', 'result', 'pauseScreen', 'howtoScreen']) document.getElementById(id).classList.add('hidden');
   resetGame();
   state.phase = 'intro'; state.time = 0;
   state.nextShell = 6;
@@ -1245,9 +1296,10 @@ function renderResult() {
   if (!state.result) return;
   const { s, order } = state.result;
   const title = tr('titles')[s >= 4 ? 0 : s >= 2 ? 1 : s === 1 ? 2 : 3];
-  document.getElementById('resultTitle').textContent = tr('resYou', { n: s, title });
+  const retry = state.retries ? ` (${tr('retryN', { n: state.retries })})` : '';
+  document.getElementById('resultTitle').textContent = tr('resYou', { n: s, title }) + retry;
   const rank = tr('rank', { r: rankOf(state.playerGou) });
-  state.shareText = tr('shareText', { game: gameName(), n: s, title, gou: GOU[state.playerGou].name, rank, s: state.gouScores[state.playerGou] });
+  state.shareText = tr('shareText', { game: gameName(), n: s, title, gou: GOU[state.playerGou].name, rank, s: state.gouScores[state.playerGou] }) + retry;
   const top = riders.slice().sort((a, b) => b.score - a.score).slice(0, 3).filter(r => r.score > 0);
   const who = (r) => r.isPlayer ? `${GOU[r.gou].name} · ${tr('you')}` : lang() === 'ja' ? `${GOU[r.gou].name}・${r.name}` : GOU[r.gou].name;
   document.getElementById('resultBody').innerHTML =
@@ -1258,6 +1310,8 @@ function renderResult() {
 function rankOf(i) { return 1 + state.gouScores.filter(v => v > state.gouScores[i]).length; }
 function finishGame() {
   state.phase = 'result';
+  hideRewardOffer();
+  Ads.setBanner(true);
   const order = GOU.map((g, i) => i).sort((a, b) => state.gouScores[b] - state.gouScores[a]);
   const s = player.score;
   state.result = { s, order };
@@ -1337,17 +1391,24 @@ function update(dt, t) {
   const ss = document.getElementById('shellSelect');
   [...ss.children].forEach(b => b.onclick = () => { [...ss.children].forEach(c => c.classList.remove('sel')); b.classList.add('sel'); state.totalShells = +b.dataset.n; });
   const sb = document.getElementById('startBtn');
-  sb.onclick = startGame;
+  sb.onclick = () => { Sound.init(); withInterstitial(startGame, true); };
+  document.getElementById('howtoStart').onclick = () => { Sound.init(); withInterstitial(startGame, true); };
   // 効果音を出陣前に読み込む
   sb.disabled = true;
   Sound.preload((p) => { state.loadP = p; sb.textContent = tr('loading', { p: Math.round(p * 100) }); })
-    .then(() => { sb.disabled = false; sb.textContent = tr('start'); });
+    .then(() => { sb.disabled = false; sb.textContent = tr('start'); document.getElementById('howtoStart').disabled = false; });
+  document.getElementById('howtoStart').disabled = true;
   langSelect(document.getElementById('langSel'), applyLang);
   applyLang();
   // 成績のシェア：スマホは端末の共有メニュー、使えなければ X の投稿画面
   document.getElementById('shareBtn').onclick = async () => {
     const url = location.origin + location.pathname.replace(/index\.html$/, '');
     const text = state.shareText || gameName();
+    const nativeShare = plugin('Share');
+    if (nativeShare) {
+      try { await nativeShare.share({ title: document.title, text: text + '\n' + tr('tags'), url: 'https://techgymjp.github.io/nomaoi/', dialogTitle: tr('share') }); } catch (e) { /* キャンセル */ }
+      return;
+    }
     if (navigator.share) {
       try { await navigator.share({ title: document.title, text, url }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
@@ -1355,18 +1416,123 @@ function update(dt, t) {
     const x = `https://x.com/intent/post?text=${encodeURIComponent(text + '\n' + tr('tags'))}&url=${encodeURIComponent(url)}`;
     window.open(x, '_blank', 'noopener');
   };
-  document.getElementById('againBtn').onclick = () => {
-    document.getElementById('result').classList.add('hidden');
-    document.getElementById('title').classList.remove('hidden');
-    document.getElementById('hud').classList.add('hidden');
-    state.phase = 'title';
-  };
+  // 結果画面の「再び出陣」は同じ設定ですぐ次の戦いへ
+  document.getElementById('againBtn').onclick = () => { Sound.init(); withInterstitial(startGame, true); };
+  // 「タイトルへ」（結果・ポーズ・遊び方の画面から）
+  document.querySelectorAll('.toTitle').forEach(a => a.onclick = (e) => { e.preventDefault(); withInterstitial(goTitle); });
+  // 遊び方はページを移らずに同じ画面の中で開く
+  document.querySelectorAll('#title .howLink').forEach(a => a.onclick = (e) => { e.preventDefault(); openHowto(); });
+  document.getElementById('resumeBtn').onclick = () => withInterstitial(() => setPaused(false), true);
+  document.getElementById('pauseBtn').onclick = () => setPaused(true);
+  document.getElementById('rewardOffer').onclick = () => takeRewardOffer();
+  // アプリ版はタイトル画面にバージョンを出す。プライバシーポリシーは言語に合わせる
+  if (window.APP_VERSION && window.APP_VERSION !== 'dev') document.getElementById('buildInfo').textContent = window.APP_VERSION;
+  // EU など同意が必要な地域では、タイトル画面から広告の同意内容を変更できるようにする
+  Ads.initDone.then(() => { if (Ads.privacyOptionsRequired) document.getElementById('adPrivacy').classList.remove('hidden'); });
+  document.getElementById('adPrivacyLink').onclick = (e) => { e.preventDefault(); Ads.showPrivacyOptions(); };
+  Ads.setBanner(true); // タイトル画面ではバナーを出す（アプリのみ。プレイ中は出さない）
+}
+
+// =====================================================================
+// 画面の切り替え・ポーズ・広告
+// =====================================================================
+const playing = () => state.phase === 'intro' || state.phase === 'battle' || state.phase === 'ending';
+// 全画面広告を出してから次へ進む（Web 版や広告が読み込めていないときはすぐ進む）
+let busy = false;
+async function withInterstitial(next, toPlay = false) {
+  if (busy) return;
+  busy = true;
+  if (toPlay) Ads.setBanner(false); // 広告のあとプレイに戻るなら、閉じた瞬間にバナーを出さない
+  try { await Ads.showInterstitial(); } finally { busy = false; }
+  next();
+}
+function goTitle() {
+  for (const id of ['result', 'pauseScreen', 'howtoScreen', 'hud', 'touch']) document.getElementById(id).classList.add('hidden');
+  document.getElementById('title').classList.remove('hidden');
+  hideRewardOffer();
+  state.paused = false;
+  state.phase = 'title';
+  Sound.resume();
+  Ads.setBanner(true);
+}
+function openHowto() {
+  const el = document.getElementById('howtoScreen');
+  renderHowto(document.getElementById('howtoDoc'), { onLang: () => { document.getElementById('langSel').value = lang(); applyLang(); } });
+  el.classList.remove('hidden'); el.scrollTop = 0;
+  document.getElementById('title').classList.add('hidden');
+  Ads.setBanner(true);
+}
+function setPaused(on) {
+  if (on === state.paused || (on && !playing())) return;
+  state.paused = on;
+  document.getElementById('pauseScreen').classList.toggle('hidden', !on);
+  document.getElementById('touch').classList.toggle('hidden', on || !isTouch);
+  if (on) { Sound.suspend(); for (const k in keys) keys[k] = false; touch.active = false; touch.dash = false; }
+  else Sound.resume();
+  Ads.setBanner(on);
+}
+// アプリが裏に回ったら一時停止して音を止める
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { setPaused(true); Sound.suspend(); }
+  else if (!state.paused && !Ads.showing) Sound.resume();
+});
+addEventListener('keydown', (e) => {
+  if ((e.code === 'Escape' || e.code === 'KeyP') && playing()) setPaused(!state.paused);
+});
+// Android の戻るボタン：プレイ中はポーズ切替、遊び方はタイトルへ、タイトル・結果画面ではアプリを閉じる
+if (plugin('App')) {
+  plugin('App').addListener('backButton', () => {
+    if (Ads.showing) return;
+    if (!document.getElementById('howtoScreen').classList.contains('hidden')) withInterstitial(goTitle);
+    else if (state.phase === 'title' || state.phase === 'result') plugin('App').exitApp();
+    else if (state.paused) withInterstitial(() => setPaused(false), true);
+    else setPaused(true);
+  });
+}
+
+// ---- リワード広告：目の前で奪われた御神旗を、もう一度舞い上げる（1 ゲーム REWARD_MAX 回）
+// 奪われる様子を見届けられるよう少し待ってから案内を出し、数秒で消す
+let offerTimers = [];
+function scheduleRewardOffer(flag, rival) {
+  if (!Ads.rewardAvailable || state.offer || state.retries >= REWARD_MAX || !playing()) return;
+  state.offer = { flag, rival };
+  offerTimers.push(setTimeout(() => {
+    const o = state.offer;
+    if (!o || state.paused || !playing() || o.flag.state !== 'held' || o.flag.holder !== o.rival || player.carrying) { hideRewardOffer(); return; }
+    const b = document.getElementById('rewardOffer');
+    b.textContent = tr('rewardAsk', { n: REWARD_MAX - state.retries });
+    b.classList.remove('hidden');
+    offerTimers.push(setTimeout(hideRewardOffer, 5000));
+  }, 2500));
+}
+function hideRewardOffer() {
+  offerTimers.forEach(clearTimeout); offerTimers = [];
+  state.offer = null;
+  document.getElementById('rewardOffer').classList.add('hidden');
+}
+async function takeRewardOffer() {
+  const o = state.offer;
+  offerTimers.forEach(clearTimeout); offerTimers = [];
+  document.getElementById('rewardOffer').classList.add('hidden');
+  if (!o) return;
+  state.paused = true; // 広告の間は止める（ポーズ画面は出さない）
+  const result = await Ads.showRewarded();
+  state.paused = false;
+  state.offer = null;
+  // 最後まで見たときだけ効く。旗がまだその相手の手にあれば、プレイヤーの頭上へ舞い上げる
+  if (result === 'rewarded' && playing() && o.flag.state === 'held' && o.flag.holder === o.rival && !player.carrying) {
+    state.retries++;
+    const fx = Math.sin(player.heading) * 5, fz = Math.cos(player.heading) * 5;
+    o.flag.release(new THREE.Vector3(player.pos.x + fx, heightAt(player.pos.x + fx, player.pos.z + fz) + 12, player.pos.z + fz));
+    Sound.gasp(0.7);
+  }
 }
 
 // 言語の切り替え：画面の文言をすべて差し替える
 function applyLang() {
   const $ = (id) => document.getElementById(id);
   document.title = `${tr('title')} ― ${tr('subtitle')}`;
+  $('privacyLink').href = lang() === 'ja' ? 'https://techgym.jp/privacy-policy/' : 'https://techgym.jp/privacy-policy-en/';
   document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = tr(e.dataset.i18n); });
   $('subTitle').textContent = `― ${tr('subtitle')} ―`;
   [...$('shellSelect').children].forEach(b => { b.textContent = tr('shellsN', { n: b.dataset.n }); });
@@ -1454,14 +1620,14 @@ function loop(now) {
     }
   } else {
     if (demo[0].root.parent === scene) demo.forEach(r => r.dispose());
-    update(dt, t);
+    if (!state.paused) update(dt, t);
   }
   renderer.render(scene, camera);
 }
 requestAnimationFrame(loop);
 
 // デバッグ用（?debug でのみ公開）
-if (new URLSearchParams(location.search).has('debug')) {
-  window.__r = renderer;
-  window.__nomaoi = { state, update, startGame, Sound, get riders() { return riders; }, get flags() { return flags; }, get player() { return player; } };
-}
+if (new URLSearchParams(location.search).has('debug')) { // @web-only（動作確認用。アプリ用のビルドでは取り除く）
+  window.__r = renderer; // @web-only
+  window.__nomaoi = { state, update, startGame, Sound, Ads, setPaused, takeRewardOffer, scheduleRewardOffer, camBlock, camera, PATH, routeIndexFor, keys, get riders() { return riders; }, get flags() { return flags; }, get player() { return player; } }; // @web-only
+} // @web-only

@@ -1,5 +1,5 @@
 export default {
-  title: "Soma Nomaoi", subtitle: "La batalla por las banderas sagradas",
+  title: "Festival samurái a caballo", subtitle: "Soma Nomaoi · La batalla por las banderas sagradas",
   lblGou: "Tu distrito", lblShells: "Fuegos artificiales", shellsN: "{n} cohetes", lblSound: "Sonido", on: "Sí", off: "No",
   lblLang: "Idioma", start: "¡A cabalgar!", loading: "Cargando sonidos {p}%", howto: "Cómo jugar",
   hudShells: "Cohetes {a} / {b}", hudOffered: "Ofrendas {n}", carrying: " · ¡Llevas una bandera!",
@@ -46,4 +46,6 @@ export default {
   hSoundT: "Sonido",
   hSound: "Suenan caracolas, fuegos artificiales, el público y los cascos de los caballos (el sonido empieza al pulsar «{start}»; se activa o desactiva en la pantalla de título). Cuanto más baja una bandera, más se agita el público, y al atraparla u ofrendarla estallan los vítores y la caracola.",
   hNote: "Todos los sonidos se sintetizan en el navegador. Los colores de los distritos, los nombres de los guerreros y los colores de las banderas son ajustes del juego y pueden diferir del festival real.",
+
+  pause: "Pausa", resume: "Continuar", toTitle: "Pantalla de título", back: "Volver", privacy: "Política de privacidad", adSettings: "Ajustes de anuncios", rewardAsk: "▶ ¡Mira un anuncio y la bandera perdida volverá a volar! (quedan {n})", retryN: "Reintentos: {n}",
 };

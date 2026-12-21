@@ -1,5 +1,5 @@
 export default {
-  title: "Soma Nomaoi", subtitle: "Tranh đoạt cờ thần",
+  title: "Lễ hội Samurai cưỡi ngựa", subtitle: "Soma Nomaoi · Tranh đoạt cờ thần",
   lblGou: "Làng của bạn", lblShells: "Pháo hoa", shellsN: "{n} phát", lblSound: "Âm thanh", on: "Bật", off: "Tắt",
   lblLang: "Ngôn ngữ", start: "Xuất trận!", loading: "Đang tải âm thanh {p}%", howto: "Cách chơi",
   hudShells: "Pháo hoa {a} / {b}", hudOffered: "Dâng {n}", carrying: " · Đang giữ cờ!",
@@ -46,4 +46,6 @@ export default {
   hSoundT: "Âm thanh",
   hSound: "Có tiếng tù và ốc, pháo hoa nổ, khán giả hò reo và tiếng vó ngựa (âm thanh bắt đầu khi nhấn “{start}”; bật/tắt ở màn hình tiêu đề). Cờ càng xuống thấp khán giả càng xôn xao, và khi đoạt hay dâng cờ sẽ vang lên tiếng reo hò lớn cùng tù và.",
   hNote: "Mọi âm thanh đều được tổng hợp trong trình duyệt. Màu của các làng, tên kỵ sĩ, màu cờ… là thiết lập của trò chơi và có thể khác với lễ hội thật.",
+
+  pause: "Tạm dừng", resume: "Tiếp tục", toTitle: "Màn hình tiêu đề", back: "Quay lại", privacy: "Chính sách quyền riêng tư", adSettings: "Cài đặt quảng cáo", rewardAsk: "▶ Xem quảng cáo để lá cờ vuột mất bay lên lần nữa! (còn {n})", retryN: "Làm lại: {n}",
 };

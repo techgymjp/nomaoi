@@ -1,5 +1,5 @@
 export default {
-  title: "Soma Nomaoi", subtitle: "Battle for the Sacred Flags",
+  title: "Samurai Horse Festival", subtitle: "Soma Nomaoi · Battle for the Sacred Flags",
   gou: ["Uda-gō", "Kita-gō", "Nakano-gō", "Odaka-gō", "Shineha-gō"],
   lblGou: "Your district", lblShells: "Fireworks", shellsN: "{n} shells", lblSound: "Sound", on: "On", off: "Off",
   lblLang: "Language", start: "Ride out!", loading: "Loading sounds {p}%", howto: "How to play",
@@ -12,7 +12,7 @@ export default {
   rank: "#{r}", flagsN: "{n}", top: "Most offerings", you: "You",
   share: "Share result", again: "Ride again",
   shareText: "{game}: I offered {n} sacred flag(s)! [{title}]\n{gou}: {rank} ({s})",
-  tags: "#SomaNomaoi #相馬野馬追",
+  tags: "#SomaNomaoi #Samurai #相馬野馬追",
 
   hTitle: "How to play",
   hAboutT: "What is the Battle for the Sacred Flags?",
@@ -48,4 +48,6 @@ export default {
   hSoundT: "Sound",
   hSound: "You will hear conch shells, bursting fireworks, the cheering crowd and hoofbeats (sound starts when you press “{start}”; you can turn it on or off on the title screen). The lower a flag drifts, the more the crowd stirs, and catching or offering a flag brings loud cheers and the conch.",
   hNote: "All sounds are synthesized in the browser. District colors, warrior names, flag colors and so on are game settings and may differ from the real festival.",
+
+  pause: "Paused", resume: "Resume", toTitle: "Title screen", back: "Back", privacy: "Privacy policy", adSettings: "Ad settings", rewardAsk: "▶ Watch an ad to send the lost flag flying again! ({n} left)", retryN: "Retries: {n}",
 };

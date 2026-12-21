@@ -1,5 +1,5 @@
 export default {
-  title: "Soma Nomaoi", subtitle: "Der Kampf um die heiligen Fahnen",
+  title: "Samurai-Pferdefest", subtitle: "Soma Nomaoi · Der Kampf um die heiligen Fahnen",
   lblGou: "Dein Bezirk", lblShells: "Feuerwerk", shellsN: "{n} Schüsse", lblSound: "Ton", on: "An", off: "Aus",
   lblLang: "Sprache", start: "Losreiten!", loading: "Töne werden geladen {p} %", howto: "Spielanleitung",
   hudShells: "Feuerwerk {a} / {b}", hudOffered: "Geopfert {n}", carrying: " · Fahne erobert!",
@@ -46,4 +46,6 @@ export default {
   hSoundT: "Ton",
   hSound: "Zu hören sind Muschelhörner, Feuerwerk, jubelndes Publikum und Hufschlag (der Ton startet mit „{start}“; an- und ausschalten kannst du ihn im Titelbildschirm). Je tiefer eine Fahne sinkt, desto lauter raunt die Menge, und beim Fangen oder Opfern erschallen Jubel und Muschelhorn.",
   hNote: "Alle Töne werden im Browser erzeugt. Bezirksfarben, Kriegernamen, Fahnenfarben usw. sind Spieleinstellungen und können vom echten Fest abweichen.",
+
+  pause: "Pause", resume: "Weiter", toTitle: "Titelbildschirm", back: "Zurück", privacy: "Datenschutzerklärung", adSettings: "Werbeeinstellungen", rewardAsk: "▶ Werbung ansehen und die verlorene Fahne fliegt wieder! (noch {n})", retryN: "Wiederholungen: {n}",
 };

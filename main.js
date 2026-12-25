@@ -1411,7 +1411,7 @@ function update(dt, t) {
       return;
     }
     if (navigator.share) {
-      try { await navigator.share({ title: document.title, text, url }); return; }
+      try { await navigator.share({ title: document.title, text: text + '\n' + tr('tags'), url }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
     const x = `https://x.com/intent/post?text=${encodeURIComponent(text + '\n' + tr('tags'))}&url=${encodeURIComponent(url)}`;

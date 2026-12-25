@@ -12,7 +12,7 @@ export default {
   rank: "第{r}名", flagsN: "{n} 面", top: "最多奉納", you: "你",
   share: "分享成績", again: "再次出陣",
   shareText: "在{game}中奉納了{n}面神旗！【{title}】\n{gou}：{rank}（{s}面）",
-  tags: "#相馬野馬追 #神旗爭奪戰",
+  tags: "#相馬野馬追 #神旗爭奪戰 #techgym",
 
   hTitle: "玩法說明",
   hAboutT: "什麼是神旗爭奪戰",

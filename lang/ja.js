@@ -12,7 +12,7 @@ export default {
   rank: "{r}位", flagsN: "{n} 旗", top: "最多奉納", you: "あなた",
   share: "成績をシェア", again: "再び出陣",
   shareText: "相馬野馬追「神旗争奪戦」で御神旗を{n}旗奉納！【{title}】\n{gou}は{rank}（{s}旗）",
-  tags: "#相馬野馬追 #神旗争奪戦",
+  tags: "#相馬野馬追 #神旗争奪戦 #techgym",
 
   hTitle: "遊び方",
   hAboutT: "神旗争奪戦とは",

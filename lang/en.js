@@ -12,7 +12,7 @@ export default {
   rank: "#{r}", flagsN: "{n}", top: "Most offerings", you: "You",
   share: "Share result", again: "Ride again",
   shareText: "{game}: I offered {n} sacred flag(s)! [{title}]\n{gou}: {rank} ({s})",
-  tags: "#SomaNomaoi #Samurai #相馬野馬追",
+  tags: "#SomaNomaoi #Samurai #相馬野馬追 #techgym",
 
   hTitle: "How to play",
   hAboutT: "What is the Battle for the Sacred Flags?",

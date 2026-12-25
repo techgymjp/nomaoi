@@ -1401,7 +1401,7 @@ function update(dt, t) {
   langSelect(document.getElementById('langSel'), applyLang);
   applyLang();
   // 成績のシェア：スマホは端末の共有メニュー、使えなければ X の投稿画面
-  const SHARE_URL = 'https://techgym.jp/column/claude-code-game-nomaoi/';
+  const SHARE_URL = 'https://techgymjp.github.io/nomaoi/';
   document.getElementById('shareBtn').onclick = async () => {
     const url = SHARE_URL;
     const text = state.shareText || gameName();
